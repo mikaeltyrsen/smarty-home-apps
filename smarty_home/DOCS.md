@@ -12,7 +12,7 @@ The dev API is `https://api.smartyhome.zctrl.io`. In the installer portal, creat
 
 ## Homeowner setup and reinstall
 
-Choose **I’m the homeowner**, then **I already have an account** or **Create a new account**. Both use the secure Google/email account flow in Smarty Home, outside the Home Assistant iframe. Continue using the link shown and match its setup code. The app never receives your Google or Smarty Home password or account session.
+Choose **I’m the homeowner**, then **I already have an account** or **Create a new account**. The selected account page opens directly in a new tab, outside the Home Assistant iframe. After Google/email sign-in or signup, you return to authorize your home. Phone signup uses SMS verification when the platform has Twilio Verify configured. No home-connection code needs to be copied or entered. If the browser blocks the new tab, use **Continue to account**. The app never receives your Google or Smarty Home password or account session.
 
 Existing homes appear first. Choose the correct home to reconnect, or **Add a new home**. If the previous installation is still registered, explicitly confirm replacement. Reconnection keeps the home, history and installer relationships; it replaces the installation credential and revokes existing support approvals. It never guesses which home belongs to this physical device. A new home belongs directly to the homeowner, without requiring a company or installer.
 

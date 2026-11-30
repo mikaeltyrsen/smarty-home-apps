@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.2.0"
+const version = "0.2.1"
 
 //go:embed web/*
 var assets embed.FS
@@ -260,7 +260,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			reply(w, 500, map[string]string{"error": "Could not save setup link. Retry."})
 			return
 		}
-		reply(w, 200, map[string]string{"message": "Continue securely in your Smarty Home account."})
+		reply(w, 200, map[string]string{"message": "Finish signing in and authorize your home in Smarty Home.", "url": link})
 	case "/pair":
 		if a.state.Credential != "" {
 			reply(w, 409, map[string]string{"error": "Disconnect the existing installation first."})

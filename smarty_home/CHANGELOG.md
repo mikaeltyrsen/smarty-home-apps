@@ -1,3 +1,7 @@
+# 0.2.1
+
+Homeowner account buttons open sign-in or signup directly in a new tab and return to home authorization. No connection code to copy or enter. Includes a continuation link if the browser blocks the new tab.
+
 # 0.2.0
 
 Separate installer and homeowner setup paths. Homeowners can sign in or create an account, reconnect an existing home or create a new one. Explicit connection replacement preserves home history and revokes old credentials/support approvals. Added expiring setup links and local cancellation.
