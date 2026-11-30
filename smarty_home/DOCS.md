@@ -10,6 +10,14 @@ Set `authorized_user_ids` to the Home Assistant user IDs permitted to manage thi
 
 The dev API is `https://api.smartyhome.zctrl.io`. In the installer portal, create/select a customer and home, choose **Connect Home Assistant**, enter the intended owner's email, then paste the generated one-use setup code into this app. The app emails the customer an invitation after pairing. Email can be corrected and an invitation resent until ownership is claimed. A customer account and explicit approval are required before support access can be granted.
 
+## Homeowner setup and reinstall
+
+Choose **I’m the homeowner**, then **I already have an account** or **Create a new account**. Both use the secure Google/email account flow in Smarty Home, outside the Home Assistant iframe. Continue using the link shown and match its setup code. The app never receives your Google or Smarty Home password or account session.
+
+Existing homes appear first. Choose the correct home to reconnect, or **Add a new home**. If the previous installation is still registered, explicitly confirm replacement. Reconnection keeps the home, history and installer relationships; it replaces the installation credential and revokes existing support approvals. It never guesses which home belongs to this physical device. A new home belongs directly to the homeowner, without requiring a company or installer.
+
+The app detects completion automatically. Setup links expire after 15 minutes and are single use. Cancel setup before starting again; cancellation is saved locally and retries if offline. Signing in alone does not connect or grant support access.
+
 ## What this release does
 
 - Outbound HTTPS API connection; no router port forwarding.
@@ -21,7 +29,7 @@ The dev API is `https://api.smartyhome.zctrl.io`. In the installer portal, creat
 
 ## Development limitations
 
-This is an experimental dev release, not a production remote-support agent. SMS, installer replacement on an existing home, rich health monitoring, updates, remote transport, duplicate/restored device detection, and credential rotation are not enabled yet. Customer approvals in the web portal record consent but do not open remote transport in this release.
+This is an experimental dev release, not a production remote-support agent. SMS, installer replacement on an existing home, rich health monitoring, updates, remote transport, duplicate/restored device detection, and scheduled credential rotation are not enabled yet. Customer approvals in the web portal record consent but do not open remote transport in this release.
 
 Disconnect stops the local connection immediately; if offline, cloud disconnection retries when connectivity returns. Removing the installer in the owner portal blocks that company's reads immediately; the owner retains the paired installation. An installer using an independent HA account or VPN must be removed separately.
 

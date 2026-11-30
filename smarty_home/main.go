@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.1.1"
+const version = "0.2.0"
 
 //go:embed web/*
 var assets embed.FS
@@ -35,6 +35,9 @@ type state struct {
 	Credential string `json:"credential"`
 	Origin     string `json:"origin"`
 	Disabled   bool   `json:"disabled"`
+	Pending    bool   `json:"pending"`
+	SetupToken string `json:"setup_token,omitempty"`
+	SetupURL   string `json:"setup_url,omitempty"`
 }
 type agent struct {
 	mu      sync.Mutex
@@ -114,7 +117,11 @@ func (a *agent) heartbeat() {
 		return
 	}
 	if a.state.Disabled {
-		_, status, e := a.api("disconnect", map[string]any{}, a.state.Credential)
+		path := "disconnect"
+		if a.state.SetupToken != "" {
+			path = "owner-setup/cancel"
+		}
+		_, status, e := a.api(path, map[string]any{}, a.state.Credential)
 		if e == nil || status == 401 {
 			a.state = state{}
 			_ = a.save()
@@ -122,6 +129,21 @@ func (a *agent) heartbeat() {
 		}
 		a.online = false
 		return
+	}
+
+	if a.state.Pending {
+		pending, _, err := a.api("owner-setup/status", map[string]any{}, a.state.Credential)
+		if err != nil {
+			a.online = false
+			return
+		}
+		if pending["state"] != "connected" {
+			a.status = pending
+			a.online = false
+			return
+		}
+		a.state.Pending = false
+		_ = a.save()
 	}
 	s, _, e := a.api("status", map[string]any{"version": version}, a.state.Credential)
 	a.online = e == nil
@@ -178,7 +200,12 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if r.Method == "GET" && r.URL.Path == "/status" {
-		reply(w, 200, map[string]any{"paired": a.state.Credential != "", "paused": a.state.Disabled, "online": a.online, "home": a.status, "csrf": a.csrf})
+		reply(w, 200, map[string]any{"paired": a.state.Credential != "" && !a.state.Pending, "pending": a.state.Pending, "setupUrl": a.state.SetupURL, "setupCode": func() string {
+			if len(a.state.SetupToken) >= 8 {
+				return a.state.SetupToken[:8]
+			}
+			return ""
+		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "csrf": a.csrf})
 		return
 	}
 	if r.Method != "POST" {
@@ -200,6 +227,40 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/owner-setup":
+		if a.state.Credential != "" && !a.state.Pending {
+			reply(w, 409, map[string]string{"error": "Disconnect the existing installation first."})
+			return
+		}
+		if a.state.Disabled {
+			reply(w, 409, map[string]string{"error": "Wait for the previous setup to finish cancelling."})
+			return
+		}
+		if !a.state.Pending {
+			a.state = state{Credential: randomToken(), Origin: a.options.APIOrigin, Pending: true, SetupToken: randomToken()}
+			if err := a.save(); err != nil {
+				a.state = state{}
+				reply(w, 500, map[string]string{"error": "Could not save setup."})
+				return
+			}
+		}
+		setup, _, err := a.api("owner-setup", map[string]any{"credential": a.state.Credential, "token": a.state.SetupToken, "version": version}, "")
+		if err != nil {
+			reply(w, 503, map[string]string{"error": "Could not start setup. Retry, or cancel this setup and start again."})
+			return
+		}
+		link, _ := setup["url"].(string)
+		parsed, err := url.Parse(link)
+		if err != nil || parsed.Scheme != "https" || parsed.User != nil || parsed.Path != "/connect-home" || parsed.Query().Get("token") != a.state.SetupToken {
+			reply(w, 502, map[string]string{"error": "Unexpected setup address."})
+			return
+		}
+		a.state.SetupURL = link
+		if err := a.save(); err != nil {
+			reply(w, 500, map[string]string{"error": "Could not save setup link. Retry."})
+			return
+		}
+		reply(w, 200, map[string]string{"message": "Continue securely in your Smarty Home account."})
 	case "/pair":
 		if a.state.Credential != "" {
 			reply(w, 409, map[string]string{"error": "Disconnect the existing installation first."})
@@ -273,7 +334,11 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.online = false
-		_, status, e := a.api("disconnect", map[string]any{}, a.state.Credential)
+		path := "disconnect"
+		if a.state.SetupToken != "" {
+			path = "owner-setup/cancel"
+		}
+		_, status, e := a.api(path, map[string]any{}, a.state.Credential)
 		if e == nil || status == 401 {
 			a.state = state{}
 			_ = a.save()
