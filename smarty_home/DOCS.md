@@ -1,0 +1,32 @@
+# Mr Smarty Home · Home Assistant apps
+
+Development app for installer-led pairing and customer handoff. Install on Home Assistant OS from this repository:
+
+`https://github.com/mikaeltyrsen/smarty-home-apps`
+
+Settings → Apps → Install app → repositories → add the URL. Install **Mr Smarty Home Dev** and open its Configuration tab.
+
+Set `authorized_user_ids` to the Home Assistant user IDs permitted to manage this app. The app shows the current user's ID if it is not yet authorized. Only an HA administrator can change app configuration. Restart after changing options.
+
+The dev API is `https://api.smartyhome.zctrl.io`. In the installer portal, create/select a customer and home, choose **Connect Home Assistant**, enter the intended owner's email, then paste the generated one-use setup code into this app. The app emails the customer an invitation after pairing. Email can be corrected and an invitation resent until ownership is claimed. A customer account and explicit approval are required before support access can be granted.
+
+## What this release does
+
+- Outbound HTTPS API connection; no router port forwarding.
+- Per-installation random credential persisted only in `/data/identity.json` with mode 0600. The server stores its SHA-256 hash.
+- Pairing code expires in 15 minutes and is single use.
+- Minimal connection heartbeat (app version and connectivity only), recipient correction, invitation resend, and local disconnect.
+- Ingress-only UI: rejects connections not from Supervisor and rejects management requests from unconfigured/missing user IDs. Local mutation requests also require a CSRF token.
+- Does not request Home Assistant Core or Supervisor API access. Does not inspect entities, record sensor states, expose a shell, or open remote support sessions.
+
+## Development limitations
+
+This is an experimental dev release, not a production remote-support agent. SMS, installer replacement on an existing home, rich health monitoring, updates, remote transport, duplicate/restored device detection, and credential rotation are not enabled yet. Customer approvals in the web portal record consent but do not open remote transport in this release.
+
+Disconnect stops the local connection immediately; if offline, cloud disconnection retries when connectivity returns. Removing the installer in the owner portal blocks that company's reads immediately; the owner retains the paired installation. An installer using an independent HA account or VPN must be removed separately.
+
+Do not publish identity files or backups containing them. Treat a restored copy of a paired app as the same installation credential until it is explicitly disconnected and re-paired. Production clone detection remains required.
+
+## Development
+
+The Go app uses the standard library only. Run `go test ./...` in `smarty_home`. Source is intentionally safe to inspect: there are no backend credentials, email provider keys, or shared installer secrets here.
