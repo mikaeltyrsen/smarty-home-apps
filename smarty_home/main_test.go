@@ -79,3 +79,21 @@ func TestPausePersistsWhenOffline(t *testing.T) {
 type offline struct{}
 
 func (offline) RoundTrip(*http.Request) (*http.Response, error) { return nil, os.ErrNotExist }
+
+func TestPairingKeepsIdentityWhenResponsesAreLost(t *testing.T) {
+	a := &agent{options: options{Users: []string{"owner"}, APIOrigin: "https://api.smartyhome.zctrl.io"}, csrf: randomToken(), path: filepath.Join(t.TempDir(), "identity.json"), client: &http.Client{Transport: offline{}}}
+	r := httptest.NewRequest("POST", "/pair", strings.NewReader(`{"setupCode":"`+randomToken()+`"}`))
+	r.RemoteAddr = "172.30.32.2:1"
+	r.Header.Set("X-Remote-User-Id", "owner")
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("X-CSRF-Token", a.csrf)
+	w := httptest.NewRecorder()
+	a.serve(w, r)
+	if w.Code != 503 || a.state.Credential == "" {
+		t.Fatal("indeterminate pairing discarded its recovery identity")
+	}
+	b, err := os.ReadFile(a.path)
+	if err != nil || !strings.Contains(string(b), a.state.Credential) {
+		t.Fatal("recovery identity not persisted")
+	}
+}

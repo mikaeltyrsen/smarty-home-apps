@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 //go:embed web/*
 var assets embed.FS
@@ -215,13 +215,19 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			reply(w, 500, map[string]string{"error": "Could not save installation identity."})
 			return
 		}
-		_, _, e := a.api("pair", map[string]any{"setupCode": body.SetupCode, "credential": a.state.Credential, "version": version}, "")
+		_, pairStatus, e := a.api("pair", map[string]any{"setupCode": body.SetupCode, "credential": a.state.Credential, "version": version}, "")
 		if e != nil { // A lost response must not strand a successfully paired identity.
-			s, _, check := a.api("status", map[string]any{"version": version}, a.state.Credential)
+			s, checkStatus, check := a.api("status", map[string]any{"version": version}, a.state.Credential)
 			if check != nil {
-				a.state = state{}
-				_ = a.save()
-				reply(w, 409, map[string]string{"error": e.Error()})
+				if pairStatus >= 400 && pairStatus < 500 && checkStatus == 401 {
+					a.state = state{}
+					_ = a.save()
+					reply(w, 409, map[string]string{"error": e.Error()})
+				} else {
+					// Keep the saved identity until recovery or explicit disconnect.
+					// The server may have committed pairing before the response was lost.
+					reply(w, 503, map[string]string{"error": "Connection confirmation is pending. We’ll retry automatically. Disconnect this app before trying another setup code."})
+				}
 				return
 			}
 			a.status = s
