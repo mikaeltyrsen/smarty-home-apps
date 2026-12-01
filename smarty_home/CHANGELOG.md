@@ -1,3 +1,7 @@
+# 0.3.3
+
+Remove the outer drop shadow from glass cards while retaining the translucent finish and inset glow. Use black text links and a subtle black footer divider.
+
 # 0.3.2
 
 Use the translucent white choice gradient and soft inset glow. Update the shared glass card finish to a neutral white gradient with a lighter drop shadow, preserving smooth button shadow transitions. Use lime choice icons with a deeper left offset, the “Your home. In smart hands.” heading, and a cleaner icon header.
