@@ -1,3 +1,7 @@
+# 0.2.3
+
+Replace the installer and homeowner text symbols with matching SVG icons: a wrench and a house with a person. Add matching navigation chevrons.
+
 # 0.2.2
 
 Set an explicit dark text color and disable native browser appearance on buttons so Safari and embedded browsers do not display blue labels.

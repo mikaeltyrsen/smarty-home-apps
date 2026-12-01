@@ -1,5 +1,5 @@
 name: Mr Smarty Home Dev
-version: "0.2.2"
+version: "0.2.3"
 slug: smarty_home
 stage: experimental
 description: Secure home pairing and customer invitations. No remote controls.
