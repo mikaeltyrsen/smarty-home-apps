@@ -1,3 +1,7 @@
+# 0.3.4
+
+Soften the choice cards’ normal and hover drop shadows by approximately 25%, retaining the shared shadow shapes and smooth transition.
+
 # 0.3.3
 
 Remove the outer drop shadow from glass cards while retaining the translucent finish and inset glow. Use black text links and a subtle black footer divider. Choices inherit the shared button shadow instead of overriding it.
