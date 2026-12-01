@@ -1,3 +1,7 @@
+# 0.3.9
+
+Preserve the original choice translucency in glass-item surfaces without applying a second backdrop blur inside the outer glass card.
+
 # 0.3.8
 
 Introduce reusable glass and glass-item finishes. Apply the choices’ translucent background and soft hover shadow to the code card.
