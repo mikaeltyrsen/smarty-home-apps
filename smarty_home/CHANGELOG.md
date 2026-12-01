@@ -1,3 +1,7 @@
+# 0.2.5
+
+Animate installer/homeowner setup steps with a reusable slide-and-fade transition, smooth card resizing, reverse motion for Back, keyboard focus handling, and reduced-motion support.
+
 # 0.2.4
 
 Replace the footer tagline with a website link. Configure `website_url` to change both the destination and displayed domain; existing installations default to the development website.

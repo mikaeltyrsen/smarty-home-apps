@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-const version = "0.2.4"
+const version = "0.2.5"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -190,7 +190,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			authorized = true
 		}
 	}
-	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/style.css") {
+	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/style.css") {
 		if r.URL.Path == "/" {
 			websiteURL, websiteHost, err := websiteLink(a.options.WebsiteURL)
 			if err != nil {

@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);let csrf='',busy=false,mode='choose',pending=false,ownerIntent='signin';
+const roleSteps=createStepTransition($('setup'),{choose:$('choose-role'),installer:$('installer-setup'),owner:$('owner-setup')},'choose');
 function authUrl(link){const destination=new URL(link);const next=destination.pathname+destination.search;destination.pathname='/sign-in';destination.search=new URLSearchParams({mode:ownerIntent,next}).toString();return destination.href;}
-function role(value){mode=value;$('choose-role').hidden=mode!=='choose';$('installer-setup').hidden=mode!=='installer';$('owner-setup').hidden=mode!=='owner';$('error').textContent='';}
+function role(value){const previous=mode;mode=value;roleSteps.show(value,{back:value==='choose',focus:value==='choose'&&previous!=='choose'?$(`choose-${previous}`):undefined});$('error').textContent='';}
 async function refresh(){try{
  const r=await fetch('status',{cache:'no-store'}),data=await r.json();
  if(!r.ok){$('setup').hidden=true;$('owner-pending').hidden=true;$('connected').hidden=true;$('authorize').hidden=true;if(r.status===403){$('authorize').hidden=false;$('user-id').textContent=data.userId||'Sign in to Home Assistant again.';}throw Error(data.error)}
