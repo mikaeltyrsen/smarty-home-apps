@@ -1,3 +1,7 @@
+# 0.3.7
+
+Add a consistent 24px gap below the setup header so Back and Cancel have breathing room, while preserving the opening heading’s spacing.
+
 # 0.3.6
 
 Make both stops of the glass card gradient slightly more opaque while preserving the white inset glow.
