@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-const version = "0.2.7"
+const version = "0.3.0"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -36,12 +36,14 @@ type options struct {
 	Users      []string `json:"authorized_user_ids"`
 }
 type state struct {
-	Credential string `json:"credential"`
-	Origin     string `json:"origin"`
-	Disabled   bool   `json:"disabled"`
-	Pending    bool   `json:"pending"`
-	SetupToken string `json:"setup_token,omitempty"`
-	SetupURL   string `json:"setup_url,omitempty"`
+	Credential     string `json:"credential"`
+	Origin         string `json:"origin"`
+	Disabled       bool   `json:"disabled"`
+	Pending        bool   `json:"pending"`
+	SetupToken     string `json:"setup_token,omitempty"`
+	SetupURL       string `json:"setup_url,omitempty"`
+	SetupKind      string `json:"setup_kind,omitempty"`
+	SetupExpiresAt string `json:"setup_expires_at,omitempty"`
 }
 type agent struct {
 	mu      sync.Mutex
@@ -156,7 +158,7 @@ func (a *agent) heartbeat() {
 		}
 		if pending["state"] != "connected" {
 			a.status = pending
-			a.online = false
+			a.online = true
 			return
 		}
 		a.state.Pending = false
@@ -190,7 +192,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			authorized = true
 		}
 	}
-	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/style.css") {
+	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/qr-code.js" || r.URL.Path == "/connection-card.js" || r.URL.Path == "/style.css") {
 		if r.URL.Path == "/" {
 			websiteURL, websiteHost, err := websiteLink(a.options.WebsiteURL)
 			if err != nil {
@@ -226,8 +228,8 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if r.Method == "GET" && r.URL.Path == "/status" {
-		reply(w, 200, map[string]any{"paired": a.state.Credential != "" && !a.state.Pending, "pending": a.state.Pending, "setupUrl": a.state.SetupURL, "setupCode": func() string {
-			if len(a.state.SetupToken) >= 8 {
+		reply(w, 200, map[string]any{"paired": a.state.Credential != "" && !a.state.Pending, "pending": a.state.Pending, "setupUrl": a.state.SetupURL, "setupKind": a.state.SetupKind, "setupExpiresAt": a.state.SetupExpiresAt, "setupCode": func() string {
+			if a.state.Pending && !a.state.Disabled && len(a.state.SetupToken) >= 8 {
 				return a.state.SetupToken[:8]
 			}
 			return ""
@@ -253,7 +255,17 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
-	case "/owner-setup":
+	case "/owner-setup", "/installer-setup":
+		kind := "owner"
+		targetPath := "/connect-home"
+		if r.URL.Path == "/installer-setup" {
+			kind = "installer"
+			targetPath = "/connect-installer"
+		}
+		if a.state.Pending && a.state.SetupKind != kind && !(kind == "owner" && a.state.SetupKind == "") {
+			reply(w, 409, map[string]string{"error": "Cancel the current setup before changing roles."})
+			return
+		}
 		if a.state.Credential != "" && !a.state.Pending {
 			reply(w, 409, map[string]string{"error": "Disconnect the existing installation first."})
 			return
@@ -263,25 +275,28 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !a.state.Pending {
-			a.state = state{Credential: randomToken(), Origin: a.options.APIOrigin, Pending: true, SetupToken: randomToken()}
+			a.state = state{Credential: randomToken(), Origin: a.options.APIOrigin, Pending: true, SetupToken: randomToken(), SetupKind: kind}
 			if err := a.save(); err != nil {
 				a.state = state{}
 				reply(w, 500, map[string]string{"error": "Could not save setup."})
 				return
 			}
 		}
-		setup, _, err := a.api("owner-setup", map[string]any{"credential": a.state.Credential, "token": a.state.SetupToken, "version": version}, "")
+		setup, _, err := a.api(kind+"-setup", map[string]any{"credential": a.state.Credential, "token": a.state.SetupToken, "version": version}, "")
 		if err != nil {
 			reply(w, 503, map[string]string{"error": "Could not start setup. Retry, or cancel this setup and start again."})
 			return
 		}
 		link, _ := setup["url"].(string)
 		parsed, err := url.Parse(link)
-		if err != nil || parsed.Scheme != "https" || parsed.User != nil || parsed.Path != "/connect-home" || parsed.Query().Get("token") != a.state.SetupToken {
+		if err != nil || parsed.Scheme != "https" || parsed.User != nil || parsed.Host == "" || parsed.Fragment != "" || parsed.Path != targetPath || parsed.Query().Get("token") != a.state.SetupToken {
 			reply(w, 502, map[string]string{"error": "Unexpected setup address."})
 			return
 		}
 		a.state.SetupURL = link
+		a.online = true
+		a.state.SetupExpiresAt, _ = setup["expiresAt"].(string)
+		a.status = map[string]any{"state": "pending", "expiresAt": a.state.SetupExpiresAt}
 		if err := a.save(); err != nil {
 			reply(w, 500, map[string]string{"error": "Could not save setup link. Retry."})
 			return

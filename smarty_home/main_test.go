@@ -194,3 +194,61 @@ func TestOwnerSetupAndRecovery(t *testing.T) {
 		t.Fatal("owner cancellation not persisted")
 	}
 }
+
+func TestInstallerSetupAndRecovery(t *testing.T) {
+	approved := false
+	cancelled := false
+	a := &agent{options: options{Users: []string{"owner"}, APIOrigin: "https://api.smartyhome.zctrl.io"}, csrf: randomToken(), path: filepath.Join(t.TempDir(), "identity.json")}
+	a.client = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		payload := map[string]any{}
+		switch r.URL.Path {
+		case "/v1/installer-setup":
+			var body map[string]string
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			payload["url"] = "https://smartyhome.zctrl.io/connect-installer?token=" + body["token"]
+		case "/v1/owner-setup/status":
+			if approved {
+				payload["state"] = "connected"
+			} else {
+				payload["state"] = "pending"
+			}
+		case "/v1/status":
+			payload["homeName"] = "My home"
+			payload["claimed"] = true
+		case "/v1/owner-setup/cancel":
+			cancelled = true
+		default:
+			t.Fatal("unexpected path", r.URL.Path)
+		}
+		b, _ := json.Marshal(payload)
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(b)))}, nil
+	})}
+	send := func(path string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", path, strings.NewReader("{}"))
+		r.RemoteAddr = "172.30.32.2:1"
+		r.Header.Set("X-Remote-User-Id", "owner")
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("X-CSRF-Token", a.csrf)
+		w := httptest.NewRecorder()
+		a.serve(w, r)
+		return w
+	}
+	if w := send("/installer-setup"); w.Code != 200 {
+		t.Fatal(w.Body.String())
+	}
+	if !a.state.Pending || a.state.SetupURL == "" || strings.Contains(a.state.SetupURL, a.state.Credential) {
+		t.Fatal("invalid owner setup state")
+	}
+	a.heartbeat()
+	if !a.state.Pending {
+		t.Fatal("unapproved setup connected")
+	}
+	approved = true
+	a.heartbeat()
+	if a.state.Pending || !a.online || a.status["homeName"] != "My home" {
+		t.Fatal("approval not detected")
+	}
+	if w := send("/disconnect"); w.Code != 200 || !cancelled || a.state.Credential != "" {
+		t.Fatal("owner cancellation not persisted")
+	}
+}

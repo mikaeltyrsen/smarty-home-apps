@@ -10,13 +10,17 @@ Set `authorized_user_ids` to the Home Assistant user IDs permitted to manage thi
 
 Set `website_url` to the public website origin (currently `https://smartyhome.zctrl.io`). The footer shows **Learn more at smartyhome.zctrl.io.** and opens the website in a new tab. Both the displayed domain and destination come from this option; HTML contains no environment-specific hostname. For a production installation, set `website_url` to the live HTTPS origin. The separate `api_origin` option controls backend API traffic, and account setup links are returned by that API. Changing the website link does not migrate a paired installation. Older configurations without this option keep the development website default.
 
-The dev API is `https://api.smartyhome.zctrl.io`. In the installer portal, create/select a customer and home, choose **Connect Home Assistant**, enter the intended owner's email, then paste the generated one-use setup code into this app. The app emails the customer an invitation after pairing. Email can be corrected and an invitation resent until ownership is claimed. A customer account and explicit approval are required before support access can be granted.
+The dev API is `https://api.smartyhome.zctrl.io`. Start in this Home Assistant app and choose **I’m an installer**. Open **Continue in Smarty Home** or scan the locally generated QR code, sign in, then choose your company, customer and home. Customers and homes can be created along the way. Review the details and connect; the portal emails the customer an invitation and this app updates automatically. Company owner/admin access is required. An already claimed home must be reconnected by its homeowner, using the homeowner path.
+
+Homeowners use the same short-lived link/QR pattern to sign in or create an account and authorize their home. The connection reference is shown on both screens for comparison; it does not need to be copied. Links expire after 15 minutes and can complete only once. The card animates only while waiting, with a static reduced-motion alternative, and stops on connection, expiry, cancellation or loss of connectivity.
+
+Email can be corrected and an invitation resent until ownership is claimed. Connecting never grants ownership to the installer or opens remote support. A customer account and explicit approval are required before support access can be granted.
 
 ## What this release does
 
 - Outbound HTTPS API connection; no router port forwarding.
 - Per-installation random credential persisted only in `/data/identity.json` with mode 0600. The server stores its SHA-256 hash.
-- Pairing code expires in 15 minutes and is single use.
+- Setup links expire in 15 minutes and are single use. Opening a link alone does not connect the home.
 - Minimal connection heartbeat (app version and connectivity only), recipient correction, invitation resend, and local disconnect.
 - Ingress-only UI: rejects connections not from Supervisor and rejects management requests from unconfigured/missing user IDs. Local mutation requests also require a CSRF token.
 - Does not request Home Assistant Core or Supervisor API access. Does not inspect entities, record sensor states, expose a shell, or open remote support sessions.
@@ -32,3 +36,11 @@ Do not publish identity files or backups containing them. Treat a restored copy 
 ## Development
 
 The Go app uses the standard library only. Run `go test ./...` in `smarty_home`. Source is intentionally safe to inspect: there are no backend credentials, email provider keys, or shared installer secrets here.
+
+The QR browser bundle is built from `frontend/qr-code.js` with node-qrcode 1.5.4 and esbuild. From the parent web project run:
+
+```sh
+node_modules/.bin/esbuild home-assistant/frontend/qr-code.js --bundle --platform=browser --format=iife --global-name=SmartyQRCode --minify --outfile=home-assistant/smarty_home/web/qr-code.js
+```
+
+Bundled dependency licenses are in `smarty_home/THIRD_PARTY_NOTICES.md`. QR contents stay in the app; no external QR service is used.

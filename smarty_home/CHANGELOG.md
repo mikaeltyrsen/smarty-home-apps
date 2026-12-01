@@ -1,3 +1,7 @@
+# 0.3.0
+
+Start installer setup in Home Assistant and finish in the portal by choosing company, customer and home. Both roles share a locally generated QR/link card with an animated waiting border, connection reference, expiry, cancellation and connected states. Claimed homes remain homeowner-controlled.
+
 # 0.2.7
 
 Put Create a new account first as the primary action in homeowner setup, with I already have an account underneath as the secondary action.
