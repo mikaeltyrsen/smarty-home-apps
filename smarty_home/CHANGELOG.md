@@ -1,3 +1,7 @@
+# 0.3.5
+
+Gently scale choice icons on hover with a smooth transition, respect reduced motion, and enlarge chevrons to 25 × 25px.
+
 # 0.3.4
 
 Soften the choice cards’ normal and hover drop shadows by approximately 25%, retaining the shared shadow shapes and smooth transition.
