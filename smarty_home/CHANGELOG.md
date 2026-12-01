@@ -1,3 +1,7 @@
+# 0.3.2
+
+Use the translucent white choice gradient and soft inset glow. Update the shared glass card finish to a neutral white gradient with a lighter drop shadow, preserving smooth button shadow transitions. Use lime choice icons with a deeper left offset, the “Your home. In smart hands.” heading, and a cleaner icon header.
+
 # 0.3.1
 
 Use oversized unboxed role icons clipped at the lower-left corner, glass setup and QR cards, and a larger Code label/value. Keep Cancel in the top-left Back position. Remove the redundant waiting header and automatic-update copy. Show a live minutes/seconds countdown that expires locally, and apply matching shadow layers and transitions to both buttons and button links.

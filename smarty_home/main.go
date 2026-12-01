@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-const version = "0.3.1"
+const version = "0.3.2"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
