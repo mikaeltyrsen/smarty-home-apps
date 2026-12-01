@@ -1,3 +1,7 @@
+# 0.3.6
+
+Make both stops of the glass card gradient slightly more opaque while preserving the white inset glow.
+
 # 0.3.5
 
 Gently scale choice icons on hover with a smooth transition, respect reduced motion, and enlarge chevrons to 25 × 25px.
