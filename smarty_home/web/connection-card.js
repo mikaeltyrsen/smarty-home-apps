@@ -10,8 +10,9 @@ function connectionState(data, now=Date.now()) {
   return 'waiting';
 }
 function createConnectionCard(get) {
-  let lastQR='',revision=0;
+  let lastQR='',revision=0,expiryTimer;
   function render(data,link){
+    if(expiryTimer!==undefined){clearInterval(expiryTimer);expiryTimer=undefined;}
     const state=connectionState(data),terminal=['connected','expired','cancelled'].includes(state);
     get('connection-card').hidden=!(data.pending||(data.paired&&!!data.setupUrl));
     get('connection-card').dataset.state=state;
@@ -23,8 +24,16 @@ function createConnectionCard(get) {
     const code=data.setupCode||'';
     get('match-code').textContent=code.length===8?code.slice(0,4)+'–'+code.slice(4):code;
     const expires=Date.parse(data.setupExpiresAt||data.home?.expiresAt||'');
-    get('connection-expiry').hidden=terminal||!Number.isFinite(expires);
-    get('connection-expiry').textContent=Number.isFinite(expires)?'Link expires at '+new Date(expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'';
+    get('connection-expiry').hidden=terminal||!data.pending||!Number.isFinite(expires);
+    function updateCountdown(){
+      const seconds=Math.max(0,Math.ceil((expires-Date.now())/1000));
+      get('connection-expiry').textContent='Link expires in '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+      if(seconds===0&&!terminal)render(data,link);
+    }
+    if(!terminal&&data.pending&&Number.isFinite(expires)){
+      updateCountdown();
+      expiryTimer=setInterval(updateCountdown,1000);
+    }else get('connection-expiry').textContent='';
     if(terminal||!link){
       revision++;lastQR='';get('continue-owner').removeAttribute('href');
       get('connection-qr').getContext('2d')?.clearRect(0,0,192,192);return;
