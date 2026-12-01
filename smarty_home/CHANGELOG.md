@@ -1,3 +1,7 @@
+# 0.2.7
+
+Put Create a new account first as the primary action in homeowner setup, with I already have an account underneath as the secondary action.
+
 # 0.2.6
 
 Keep the tagline and introduction on the opening step only. Transition the complete page content into installer/homeowner setup, with prominent step titles and a smoothly resized card. Connection status remains visible when pending, paired, or disconnecting.
