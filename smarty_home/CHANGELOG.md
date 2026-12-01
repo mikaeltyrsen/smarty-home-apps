@@ -1,3 +1,7 @@
+# 0.3.8
+
+Introduce reusable glass and glass-item finishes. Apply the choices’ translucent background and soft hover shadow to the code card.
+
 # 0.3.7
 
 Add a consistent 24px gap below the setup header so Back and Cancel have breathing room, while preserving the opening heading’s spacing.
