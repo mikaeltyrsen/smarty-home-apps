@@ -5,13 +5,13 @@ function role(value){const previous=mode;mode=value;roleSteps.show(value,{back:v
 async function refresh(){try{
  const r=await fetch('status',{cache:'no-store'}),data=await r.json();
  if(!r.ok){$('setup').hidden=true;$('owner-pending').hidden=true;$('connected').hidden=true;$('authorize').hidden=true;if(r.status===403){$('authorize').hidden=false;$('user-id').textContent=data.userId||'Sign in to Home Assistant again.';}throw Error(data.error)}
- csrf=data.csrf;pending=data.pending;$('authorize').hidden=true;$('setup').hidden=data.paired||pending||data.paused;$('owner-pending').hidden=!pending;$('connected').hidden=!data.paired;
+ csrf=data.csrf;pending=data.pending;$('status').hidden=!data.paused&&!pending&&!data.paired;$('authorize').hidden=true;$('setup').hidden=data.paired||pending||data.paused;$('owner-pending').hidden=!pending;$('connected').hidden=!data.paired;
  $('status').textContent=data.paused?'Disconnected locally. Waiting to notify the platform.':pending?'Let’s link your account.':data.paired?data.online?'Connected securely':'Unable to reach the platform':'Let’s get your home connected.';
  if(pending){const state=data.home?.state;const expired=state==='expired'||state==='cancelled';$('continue-owner').hidden=!data.setupUrl||expired||data.paused;if(data.setupUrl)$('continue-owner').href=authUrl(data.setupUrl);$('retry-owner').hidden=!!data.setupUrl||data.paused;$('pending-status').textContent=expired?'This setup has ended. Cancel and start again for a fresh link.':'Waiting for you to connect in Smarty Home…';}
  const home=data.home;
  if(data.paired&&home?.homeName){$('home-name').textContent=home.homeName;$('company').textContent=home.companyName?'Installer: '+home.companyName:'Your home is connected. No installer is linked.';$('claim').textContent=home.claimed?'Owned by you or the homeowner':'Awaiting customer claim';$('invite').hidden=home.claimed||home.installerStatus!=='pending';if(document.activeElement!==$('email'))$('email').value=home.email||'';}else{$('invite').hidden=true;}
  if(data.paused)$('invite').hidden=true;
-}catch(e){$('error').textContent=e.message;}}
+}catch(e){$('status').hidden=true;$('error').textContent=e.message;}}
 async function send(path,body){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);$('error').textContent='';try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),data=await r.json();await refresh();if(!r.ok)throw Error(data.error);$('status').textContent=data.message||'Saved.';if(path==='disconnect'){role('choose');$('code').value='';}return data;}catch(e){$('error').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
 $('choose-installer').onclick=()=>role('installer');$('choose-owner').onclick=()=>role('owner');$('installer-back').onclick=$('owner-back').onclick=()=>role('choose');
 async function startOwner(intent){

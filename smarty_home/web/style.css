@@ -6,7 +6,8 @@
 /* Shared setup-step treatment: keep shadows inside the clipped transition viewport. */
 .step-viewport{margin:0 -24px -24px;padding:0 24px 24px;box-sizing:content-box;overflow:clip;transition:height 300ms cubic-bezier(.22,1,.36,1)}
 .step-panel{display:flow-root;transition:opacity 300ms ease-out,filter 300ms ease-out,transform 300ms ease-out}
-.step-panel h2:focus{outline:none}
+.step-panel [data-step-heading]:focus,.step-panel h2:focus{outline:none}
+.step-title{font-size:34px;line-height:1.16;letter-spacing:-1.15px;margin:14px 0 20px;text-wrap:balance}
 .step-panel[data-phase=out],.step-panel[data-phase=in]{opacity:0;filter:blur(4px);pointer-events:none}
 .step-panel[data-phase=out]{transform:translateX(-12px);transition-duration:150ms}
 .step-panel[data-phase=in]{transform:translateX(12px);transition:none}

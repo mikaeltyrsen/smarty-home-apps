@@ -13,7 +13,7 @@ function createStepTransition(container, steps, initial) {
     cancelAnimationFrame(frame);
   }
   function focusStep(element) {
-    if (!container.hidden) (element || steps[current].querySelector('h2'))?.focus({preventScroll:true});
+    if (!container.hidden) (element || steps[current].querySelector('[data-step-heading]'))?.focus({preventScroll:true});
   }
   function finish(element) {
     container.style.height = '';

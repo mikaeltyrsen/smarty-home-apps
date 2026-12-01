@@ -1,3 +1,7 @@
+# 0.2.6
+
+Keep the tagline and introduction on the opening step only. Transition the complete page content into installer/homeowner setup, with prominent step titles and a smoothly resized card. Connection status remains visible when pending, paired, or disconnecting.
+
 # 0.2.5
 
 Animate installer/homeowner setup steps with a reusable slide-and-fade transition, smooth card resizing, reverse motion for Back, keyboard focus handling, and reduced-motion support.
