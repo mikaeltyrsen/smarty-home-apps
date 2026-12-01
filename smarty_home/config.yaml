@@ -1,5 +1,5 @@
 name: Mr Smarty Home Dev
-version: "0.2.3"
+version: "0.2.4"
 slug: smarty_home
 stage: experimental
 description: Secure home pairing and customer invitations. No remote controls.
@@ -19,8 +19,10 @@ hassio_api: false
 auth_api: false
 options:
   api_origin: https://api.smartyhome.zctrl.io
+  website_url: https://smartyhome.zctrl.io
   authorized_user_ids: []
 schema:
   api_origin: url
+  website_url: url?
   authorized_user_ids:
     - str

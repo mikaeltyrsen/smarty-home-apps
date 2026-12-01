@@ -1,3 +1,7 @@
+# 0.2.4
+
+Replace the footer tagline with a website link. Configure `website_url` to change both the destination and displayed domain; existing installations default to the development website.
+
 # 0.2.3
 
 Replace the installer and homeowner text symbols with matching SVG icons: a wrench and a house with a person. Add matching navigation chevrons.

@@ -8,6 +8,8 @@ Settings → Apps → Install app → repositories → add the URL. Install **Mr
 
 Set `authorized_user_ids` to the Home Assistant user IDs permitted to manage this app. The app shows the current user's ID if it is not yet authorized. Only an HA administrator can change app configuration. Restart after changing options.
 
+Set `website_url` to the public website origin (currently `https://smartyhome.zctrl.io`). The footer shows **Learn more at smartyhome.zctrl.io.** and opens the website in a new tab. Both the displayed domain and destination come from this option; HTML contains no environment-specific hostname. For a production installation, set `website_url` to the live HTTPS origin. The separate `api_origin` option controls backend API traffic, and account setup links are returned by that API. Changing the website link does not migrate a paired installation. Older configurations without this option keep the development website default.
+
 The dev API is `https://api.smartyhome.zctrl.io`. In the installer portal, create/select a customer and home, choose **Connect Home Assistant**, enter the intended owner's email, then paste the generated one-use setup code into this app. The app emails the customer an invitation after pairing. Email can be corrected and an invitation resent until ownership is claimed. A customer account and explicit approval are required before support access can be granted.
 
 ## What this release does

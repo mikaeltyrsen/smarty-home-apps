@@ -50,6 +50,40 @@ func TestSecureOrigins(t *testing.T) {
 		t.Fatal("valid origin rejected")
 	}
 }
+func TestWebsiteFooterUsesConfiguredOrigin(t *testing.T) {
+	for _, test := range []struct {
+		name, websiteURL, wantURL, wantHost string
+	}{
+		{"older installation", "", "https://smartyhome.zctrl.io", "smartyhome.zctrl.io"},
+		{"production", "https://smartyhome.example", "https://smartyhome.example", "smartyhome.example"},
+		{"trailing slash and port", "https://preview.example:8443/", "https://preview.example:8443", "preview.example:8443"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			a := &agent{options: options{WebsiteURL: test.websiteURL}}
+			r := httptest.NewRequest("GET", "/", nil)
+			r.RemoteAddr = "172.30.32.2:100"
+			w := httptest.NewRecorder()
+			a.serve(w, r)
+			want := `<p class="footer">Learn more at <a href="` + test.wantURL + `" target="_blank" rel="noopener noreferrer">` + test.wantHost + `</a>.</p>`
+			if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), want) {
+				t.Fatalf("footer does not reflect configured website: status %d", w.Code)
+			}
+			if test.websiteURL != "" && strings.Contains(w.Body.String(), defaultWebsiteURL) {
+				t.Fatal("development website leaked into a configured installation")
+			}
+		})
+	}
+	for _, invalid := range []string{"javascript:alert(1)", "http://example.com", "https://name:secret@example.com", "https://example.com/path", "https://example.com?token=secret"} {
+		a := &agent{options: options{WebsiteURL: invalid}}
+		r := httptest.NewRequest("GET", "/", nil)
+		r.RemoteAddr = "172.30.32.2:100"
+		w := httptest.NewRecorder()
+		a.serve(w, r)
+		if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), invalid) {
+			t.Fatal("unsafe website configuration was rendered")
+		}
+	}
+}
 func TestIdentityPermissions(t *testing.T) {
 	a := &agent{state: state{Credential: randomToken(), Disabled: true}, path: filepath.Join(t.TempDir(), "identity.json")}
 	if e := a.save(); e != nil {

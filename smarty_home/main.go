@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"html/template"
 	"io"
 	"log"
 	"net"
@@ -21,15 +22,18 @@ import (
 	"time"
 )
 
-const version = "0.2.3"
+const version = "0.2.4"
+const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
 var assets embed.FS
+var indexPage = template.Must(template.ParseFS(assets, "web/index.html"))
 var tokenPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{43}$`)
 
 type options struct {
-	APIOrigin string   `json:"api_origin"`
-	Users     []string `json:"authorized_user_ids"`
+	APIOrigin  string   `json:"api_origin"`
+	WebsiteURL string   `json:"website_url"`
+	Users      []string `json:"authorized_user_ids"`
 }
 type state struct {
 	Credential string `json:"credential"`
@@ -60,6 +64,19 @@ func randomToken() string {
 func validOrigin(raw string) bool {
 	u, e := url.Parse(raw)
 	return e == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && (u.Path == "" || u.Path == "/") && u.RawQuery == "" && u.Fragment == ""
+}
+func websiteLink(raw string) (string, string, error) {
+	if raw == "" {
+		raw = defaultWebsiteURL
+	}
+	if !validOrigin(raw) {
+		return "", "", errors.New("website_url must be an HTTPS origin without a path, credentials, query, or fragment")
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "", "", err
+	}
+	return strings.TrimRight(raw, "/"), u.Host, nil
 }
 func (a *agent) save() error {
 	b, e := json.Marshal(a.state)
@@ -174,10 +191,19 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/style.css") {
-		name := strings.TrimPrefix(r.URL.Path, "/")
-		if name == "" {
-			name = "index.html"
+		if r.URL.Path == "/" {
+			websiteURL, websiteHost, err := websiteLink(a.options.WebsiteURL)
+			if err != nil {
+				http.Error(w, "Website link is not configured correctly", http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			if err := indexPage.Execute(w, struct{ WebsiteURL, WebsiteHost string }{websiteURL, websiteHost}); err != nil {
+				log.Print("Could not render app page")
+			}
+			return
 		}
+		name := strings.TrimPrefix(r.URL.Path, "/")
 		b, e := assets.ReadFile("web/" + name)
 		if e != nil {
 			http.NotFound(w, r)
@@ -354,6 +380,9 @@ func main() {
 	b, e := os.ReadFile("/data/options.json")
 	if e != nil || json.Unmarshal(b, &o) != nil || !validOrigin(o.APIOrigin) {
 		log.Fatal("Valid HTTPS api_origin and authorized_user_ids options are required")
+	}
+	if _, _, err := websiteLink(o.WebsiteURL); err != nil {
+		log.Fatal(err)
 	}
 	a := &agent{options: o, path: "/data/identity.json", csrf: randomToken(), client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return errors.New("API redirects are not allowed") }}}
 	if b, e = os.ReadFile(a.path); e == nil {
