@@ -1,3 +1,7 @@
+# 0.2.2
+
+Set an explicit dark text color and disable native browser appearance on buttons so Safari and embedded browsers do not display blue labels.
+
 # 0.2.1
 
 Homeowner account buttons open sign-in or signup directly in a new tab and return to home authorization. No connection code to copy or enter. Includes a continuation link if the browser blocks the new tab.
