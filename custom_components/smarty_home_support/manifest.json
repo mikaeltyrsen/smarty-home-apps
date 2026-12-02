@@ -1,0 +1,12 @@
+{
+  "domain": "smarty_home_support",
+  "name": "Smarty Home Support (Development)",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://github.com/mikaeltyrsen/smarty-home-apps",
+  "issue_tracker": "https://github.com/mikaeltyrsen/smarty-home-apps/issues",
+  "codeowners": ["@mikaeltyrsen"],
+  "dependencies": ["http", "auth", "frontend"],
+  "iot_class": "cloud_push",
+  "requirements": []
+}
