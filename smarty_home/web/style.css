@@ -48,3 +48,5 @@ button:not(.back):not(:disabled):active,.button:active{box-shadow:var(--button-s
 
 /* Claiming is the primary next step; email is an optional installer handoff. */
 #claim-home-actions{margin-top:24px}#claim-home{width:100%}.claim-account-hint{font-size:13px;line-height:1.6;margin:12px 0 0;overflow-wrap:anywhere}#email-handoff{margin-top:12px}#email-handoff summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#29362c;list-style:none}#email-handoff summary::before{content:"+";font-size:20px;font-weight:400}#email-handoff[open] summary::before{content:"−"}#email-handoff summary:focus-visible{outline:2px solid #06cf30;border-radius:6px}#email-handoff .invitation-summary{margin-top:4px}
+
+.support-panel{padding:24px;margin-bottom:24px;border-radius:24px}.support-panel form{margin-top:20px}.support-panel .muted{margin:10px 0 20px}.support-panel .ownership-heading{margin-top:0}

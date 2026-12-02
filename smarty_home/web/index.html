@@ -28,4 +28,10 @@
  </section>
 </div>
 <div id="pending-actions" hidden><button id="retry-owner" hidden>Retry setup</button></div>
-<section id="connected" hidden><div class="notice">Remote support is closed. Claiming your home and approving a support request are separate decisions.</div><button class="secondary" id="disconnect">Disconnect this app</button><p class="muted">Your home stays in your account. You can sign in again to reconnect it later.</p></section><p class="footer">Learn more at <a href="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer">{{.WebsiteHost}}</a>.</p></main></body></html>
+<section id="connected" hidden>
+<section class="glass-item support-panel" aria-labelledby="support-heading">
+<div class="ownership-heading"><h3 id="support-heading">Remote support</h3><span id="support-state" class="status-pill">Off</span></div>
+<p id="support-description" role="status">Claim your home to set up support.</p>
+<form id="support-setup" hidden><label>Support setup code<input id="support-code" type="text" required minlength="43" maxlength="43" autocomplete="off" spellcheck="false" autocapitalize="none"></label><p class="muted">Create a code in your homeowner portal, then paste it here.</p><button>Enable remote support</button></form>
+<button id="support-disable" class="secondary" hidden>Turn off remote support</button>
+</section><button class="secondary" id="disconnect">Disconnect this app</button><p class="muted">Your home stays in your account. You can sign in again to reconnect it later.</p></section><p class="footer">Learn more at <a href="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer">{{.WebsiteHost}}</a>.</p></main></body></html>

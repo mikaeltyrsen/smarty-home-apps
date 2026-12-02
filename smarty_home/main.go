@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"embed"
@@ -22,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "0.5.1"
+const version = "0.6.0"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -31,32 +32,38 @@ var indexPage = template.Must(template.ParseFS(assets, "web/index.html"))
 var tokenPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{43}$`)
 
 type options struct {
-	APIOrigin  string   `json:"api_origin"`
-	WebsiteURL string   `json:"website_url"`
-	Users      []string `json:"authorized_user_ids"`
+	APIOrigin     string   `json:"api_origin"`
+	WebsiteURL    string   `json:"website_url"`
+	SupportOrigin string   `json:"support_origin"`
+	Users         []string `json:"authorized_user_ids"`
 }
 type state struct {
-	Credential     string `json:"credential"`
-	Origin         string `json:"origin"`
-	Disabled       bool   `json:"disabled"`
-	Pending        bool   `json:"pending"`
-	SetupToken     string `json:"setup_token,omitempty"`
-	SetupURL       string `json:"setup_url,omitempty"`
-	SetupKind      string `json:"setup_kind,omitempty"`
-	SetupExpiresAt string `json:"setup_expires_at,omitempty"`
+	Credential     string             `json:"credential"`
+	Origin         string             `json:"origin"`
+	Disabled       bool               `json:"disabled"`
+	Pending        bool               `json:"pending"`
+	SetupToken     string             `json:"setup_token,omitempty"`
+	SetupURL       string             `json:"setup_url,omitempty"`
+	SetupKind      string             `json:"setup_kind,omitempty"`
+	SetupExpiresAt string             `json:"setup_expires_at,omitempty"`
+	Support        *supportEnrollment `json:"support,omitempty"`
 }
 type agent struct {
-	mu           sync.Mutex
-	options      options
-	state        state
-	path         string
-	csrf         string
-	status       map[string]any
-	online       bool
-	client       *http.Client
-	monitor      *monitorCollector
-	lastMonitor  time.Time
-	reportFailed bool
+	mu            sync.Mutex
+	options       options
+	state         state
+	path          string
+	csrf          string
+	status        map[string]any
+	online        bool
+	client        *http.Client
+	monitor       *monitorCollector
+	lastMonitor   time.Time
+	reportFailed  bool
+	supportToken  string
+	support       *supportBridge
+	supportCancel context.CancelFunc
+	supportDone   chan struct{}
 }
 
 func (a *agent) portalURL() string {
@@ -147,6 +154,7 @@ func (a *agent) api(path string, body any, credential string) (map[string]any, i
 func (a *agent) heartbeat() {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	defer a.syncSupport()
 	if a.state.Credential == "" {
 		return
 	}
@@ -261,7 +269,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 				return a.state.SetupToken[:8]
 			}
 			return ""
-		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "csrf": a.csrf})
+		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "support": a.supportStatus(), "csrf": a.csrf})
 		return
 	}
 	if r.Method != "POST" {
@@ -283,6 +291,23 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/support-enable":
+		if err := a.enableSupport(body.SetupCode); err != nil {
+			reply(w, 409, map[string]string{"error": err.Error()})
+			return
+		}
+		reply(w, 200, map[string]string{"message": "Support is ready. Each technician still needs homeowner approval."})
+	case "/support-disable":
+		a.stopSupport()
+		if a.state.Support != nil {
+			a.state.Support.Enabled = false
+			if a.save() != nil {
+				reply(w, 500, map[string]string{"error": "Support stopped, but the setting could not be saved. Stop this app in Home Assistant settings before restarting it."})
+				return
+			}
+			a.revokeSupport()
+		}
+		reply(w, 200, map[string]string{"message": "Remote support is off. Cloud removal will retry automatically if offline."})
 	case "/owner-setup", "/installer-setup":
 		kind := "owner"
 		targetPath := "/connect-home"
@@ -415,6 +440,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(w, 200, map[string]string{"message": "Invitation sent."})
 	case "/disconnect":
+		a.stopSupport()
 		if a.state.Credential == "" {
 			reply(w, 200, map[string]bool{"disconnected": true})
 			return
@@ -449,8 +475,12 @@ func main() {
 	if _, _, err := websiteLink(o.WebsiteURL); err != nil {
 		log.Fatal(err)
 	}
+	if o.SupportOrigin != "" && !validOrigin(o.SupportOrigin) {
+		log.Fatal("support_origin must be an HTTPS origin")
+	}
 	a := &agent{options: o, path: "/data/identity.json", csrf: randomToken(), client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return errors.New("API redirects are not allowed") }}}
 	a.monitor = newMonitorCollector(os.Getenv("SUPERVISOR_TOKEN"))
+	a.supportToken = os.Getenv("SUPERVISOR_TOKEN")
 	if b, e = os.ReadFile(a.path); e == nil {
 		if json.Unmarshal(b, &a.state) != nil {
 			log.Fatal("Installation identity is invalid; restore it before starting")
@@ -465,7 +495,7 @@ func main() {
 			time.Sleep(30 * time.Second)
 		}
 	}()
-	log.Print("Smarty Home app started. No Home Assistant controls or remote tunnel enabled.")
+	log.Print("Smarty Home app started. Remote support requires homeowner enrollment and session approval.")
 	server := &http.Server{Addr: ":8099", Handler: http.HandlerFunc(a.serve), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
 	log.Fatal(server.ListenAndServe())
 }

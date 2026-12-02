@@ -31,11 +31,11 @@ The app detects completion automatically. Setup links expire after 15 minutes an
 - Setup links expire in 15 minutes and are single use.
 - Connection heartbeat, recipient correction, invitation resend, and local disconnect. Basic system reports arrive about once a minute: Core/OS/Supervisor versions and available updates, Supervisor health/support, repair count, and disk space. Only the latest report is kept; reports older than three minutes are marked out of date.
 - Ingress-only UI: rejects connections not from Supervisor and rejects management requests from unconfigured/missing user IDs. Local mutation requests also require a CSRF token.
-- Uses Supervisor API access with the default role and reads only `/core/info`, `/os/info`, `/supervisor/info`, `/host/info`, and `/resolution/info`. It exports a closed list of system fields, never raw responses, hostnames, IP addresses, issue details or app inventories. Does not request Home Assistant Core API access, inspect entities, record sensor states, expose a shell, or open remote support sessions.
+- Uses Supervisor API access with the default role and reads only `/core/info`, `/os/info`, `/supervisor/info`, `/host/info`, and `/resolution/info`. It exports a closed list of system fields, never raw responses, hostnames, IP addresses, issue details or app inventories. Monitoring does not inspect entities or record sensor states. Version 0.6.0 also requests Core API access for optional approved remote support; see below. It does not expose a shell.
 
 ## Development limitations
 
-This is an experimental dev release, not a production remote-support agent. SMS, installer replacement on an existing home, CPU/memory statistics, per-device diagnostics, installing updates, remote transport, duplicate/restored device detection, and scheduled credential rotation are not enabled yet. Customer approvals in the web portal record consent but do not open remote transport in this release.
+This is an experimental dev release, not a production remote-support agent. SMS handoff, installer replacement inside the App, CPU/memory statistics, per-device diagnostics, installing updates, duplicate/restored device detection, and scheduled credential rotation are not enabled yet. Remote support is a development preview, with the compatibility limits below.
 
 Disconnect stops the local connection immediately; if offline, cloud disconnection retries when connectivity returns. Removing the installer in the owner portal blocks that company's reads immediately; the owner retains the paired installation. An installer using an independent HA account or VPN must be removed separately.
 
@@ -43,7 +43,7 @@ Do not publish identity files or backups containing them. Treat a restored copy 
 
 ## Development
 
-The Go app uses the standard library only. Run `go test ./...` in `smarty_home`. Source is intentionally safe to inspect: there are no backend credentials, email provider keys, or shared installer secrets here.
+The Go app uses the standard library plus pinned `github.com/coder/websocket` 1.8.15 (ISC). Run `go test ./...` in `smarty_home`. Source is intentionally safe to inspect: there are no backend credentials, email provider keys, or shared installer secrets here.
 
 System reports are visible to the homeowner and the currently linked company’s permitted teammates. Removing the installer immediately blocks its reads. Disconnecting or replacing the app credential clears the previous report. Missing measurements are shown as unavailable, never as zero or healthy. Update availability is reported; no updates are installed.
 
@@ -53,4 +53,25 @@ After setup, the app shows the home name, whether the homeowner has claimed it, 
 
 An unclaimed home can show an invitation as sent, expired, failed, or not yet confirmed. Sent means the email provider accepted it, not that the customer received or opened it. Older invitations without a recorded sending receipt remain unconfirmed. Resending prepares a fresh link and revokes the old one. Only authorized local Home Assistant users can use these controls; the API independently checks the installation and installer relationship.
 
-Claimed homes replace the email form with the homeowner's name. A connection interruption shows the last confirmed information while the app retries. Health-report failures are shown separately from platform connectivity. The app does not enable remote support or execute updates.
+Claimed homes replace the email form with the homeowner's name. A connection interruption shows the last confirmed information while the app retries. Health-report failures are shown separately from platform connectivity. Remote support starts disabled. The app does not execute unattended updates.
+
+
+## Remote support in the same App (0.6.0)
+
+1. Update this App. It now requests Core API administrator access; review this permission change before installing the update. No separate integration is needed.
+2. Claim the home in the homeowner portal. In that home, choose **Set up support connection**. A fresh sign-in (or fresh second-factor verification if enabled) is required.
+3. In this App, paste the ten-minute setup code under **Remote support**, then choose **Enable remote support**. The code must belong to this exact home. The code is consumed once.
+4. When a technician requests access, review their identity, reason and time limit in Smarty Home. The installer can then choose **Open Home Assistant**, without a homeowner password or permanent technician account.
+5. **Turn off remote support** closes local support immediately and removes the connector credential in the cloud. If offline, removal retries automatically and the saved local setting stays off. Monitoring continues. To re-enable, create a new homeowner setup code.
+
+`support_origin` is the HTTPS gateway origin, currently `https://support.smartyhome.zctrl.io`. Production deployments must configure the live value alongside `api_origin` and `website_url`. It is an administrator-controlled setting, never supplied by an installer session.
+
+The App keeps the Supervisor credential local and inserts it only into requests to fixed internal Supervisor endpoints. The browser receives an inert proxy marker, not a usable Home Assistant token. It opens no inbound router port. The local bridge requires a renewable 20-second lease, accepts at most 25 seconds for clock tolerance, and enforces the absolute consent deadline. Gateway revocation normally reaches the App within five seconds; a stalled gateway is bounded by the last local lease. Stopping the App also closes support.
+
+Home Assistant logs actions under the App/Supervisor identity, not a separate named technician. Smarty Home records the technician, approval and session events; this is not a complete per-action HA audit trail. Account creation, token management and Supervisor administration are blocked at the bridge. Approved Core configuration access is still broad: automations and integrations may expose sensitive information, and configuration changes can outlive the session. This is not a sandbox restricted to individual devices.
+
+Tested with real Core 2026.12.0b3 and a simulated Supervisor proxy. Validate on HA OS before rollout. Uses the standard local HTTP frontend at `homeassistant:8123`. Local HTTPS/custom Core ports, other Apps' ingress, Supervisor/OS administration, large uploads and streaming downloads are not supported. TLS certificate verification is never disabled.
+
+### Moving from the development companion
+
+Leave the old companion idle until the combined App is verified. Preparing a new connector in the homeowner portal invalidates old connector credentials and sessions. Enroll the new App using that code, complete an approved session, and check revocation before removing the old integration. Do not copy its credentials into the App or remove an active integration first. New installations only install the Smarty Home App.

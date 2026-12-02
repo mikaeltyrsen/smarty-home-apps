@@ -1,3 +1,13 @@
+# 0.6.0
+
+Combine private monitoring and homeowner-approved remote support in this App. No separate Core custom integration or Core restart is needed for new setups.
+
+**Permission change:** the App now requests Home Assistant Core API access. The Supervisor credential stays on this device. It is used only during an approved support session, except for existing allowlisted Supervisor health checks. Remote support starts disabled and requires homeowner enrollment, a claimed home, and approval of each technician session.
+
+Add support setup, connection state and a local off switch. Close local HTTP/WebSocket work on lease expiry, revocation, disconnect or disable; retry cloud credential removal after an offline disable. Block account/token-management and Supervisor requests; never relay the real local credential. Bound request sizes and session counts.
+
+Home Assistant records the App/Supervisor identity. Smarty Home records the named technician and approval. This is broad Core configuration access, not a sandbox for individual devices. Other Apps' ingress, Supervisor/OS administration, local HTTPS/custom Core ports and large/streaming transfers remain unsupported.
+
 # 0.5.1
 
 Make Claim your home the primary action after an installer connects an unclaimed home. Open sign-in/sign-up directly and return to the existing ownership and installer approval screen. Claim links expire after 15 minutes, require the verified homeowner email and do not send email or invalidate emailed links. Email handoff is a secondary expandable option. Show Open Smarty Home after claiming.
