@@ -1,3 +1,9 @@
+# 0.4.0
+
+Add privacy-limited system reports: Core, OS and Supervisor versions and update flags, Supervisor health/support, system repair count and disk space. Read only fixed Supervisor information endpoints with the default role. No Core API, private household data, controls or remote support tunnel.
+
+Show the home name above the connected card and keep the customer email and invitation action inside it. Claimed homes do not show a signup prompt. Connected homes never show their consumed setup link, including while offline.
+
 # 0.3.9
 
 Preserve the original choice translucency in glass-item surfaces without applying a second backdrop blur inside the outer glass card.

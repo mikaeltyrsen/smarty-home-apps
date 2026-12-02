@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-const version = "0.3.9"
+const version = "0.4.0"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -46,14 +46,16 @@ type state struct {
 	SetupExpiresAt string `json:"setup_expires_at,omitempty"`
 }
 type agent struct {
-	mu      sync.Mutex
-	options options
-	state   state
-	path    string
-	csrf    string
-	status  map[string]any
-	online  bool
-	client  *http.Client
+	mu          sync.Mutex
+	options     options
+	state       state
+	path        string
+	csrf        string
+	status      map[string]any
+	online      bool
+	client      *http.Client
+	monitor     *monitorCollector
+	lastMonitor time.Time
 }
 
 func randomToken() string {
@@ -168,6 +170,12 @@ func (a *agent) heartbeat() {
 	a.online = e == nil
 	if e == nil {
 		a.status = s
+		if a.monitor != nil && time.Since(a.lastMonitor) >= time.Minute {
+			a.lastMonitor = time.Now()
+			// Only collect after successful device authentication, and keep reporting
+			// failures separate from the installation's online heartbeat.
+			_, _, _ = a.api("monitoring", a.monitor.collect(), a.state.Credential)
+		}
 	}
 }
 func reply(w http.ResponseWriter, code int, data any) {
@@ -363,7 +371,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			reply(w, 409, map[string]string{"error": e.Error()})
 			return
 		}
-		reply(w, 200, map[string]string{"message": "Invitation sent. Any previous invitation has been replaced."})
+		reply(w, 200, map[string]string{"message": "Invitation sent."})
 	case "/disconnect":
 		if a.state.Credential == "" {
 			reply(w, 200, map[string]bool{"disconnected": true})
@@ -400,6 +408,7 @@ func main() {
 		log.Fatal(err)
 	}
 	a := &agent{options: o, path: "/data/identity.json", csrf: randomToken(), client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return errors.New("API redirects are not allowed") }}}
+	a.monitor = newMonitorCollector(os.Getenv("SUPERVISOR_TOKEN"))
 	if b, e = os.ReadFile(a.path); e == nil {
 		if json.Unmarshal(b, &a.state) != nil {
 			log.Fatal("Installation identity is invalid; restore it before starting")

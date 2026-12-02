@@ -21,13 +21,13 @@ Email can be corrected and an invitation resent until ownership is claimed. Conn
 - Outbound HTTPS API connection; no router port forwarding.
 - Per-installation random credential persisted only in `/data/identity.json` with mode 0600. The server stores its SHA-256 hash.
 - Setup links expire in 15 minutes and are single use. Opening a link alone does not connect the home.
-- Minimal connection heartbeat (app version and connectivity only), recipient correction, invitation resend, and local disconnect.
+- Connection heartbeat, recipient correction, invitation resend, and local disconnect. Basic system reports arrive about once a minute: Core/OS/Supervisor versions and available updates, Supervisor health/support, repair count, and disk space. Only the latest report is kept; reports older than three minutes are marked out of date.
 - Ingress-only UI: rejects connections not from Supervisor and rejects management requests from unconfigured/missing user IDs. Local mutation requests also require a CSRF token.
-- Does not request Home Assistant Core or Supervisor API access. Does not inspect entities, record sensor states, expose a shell, or open remote support sessions.
+- Uses Supervisor API access with the default role and reads only `/core/info`, `/os/info`, `/supervisor/info`, `/host/info`, and `/resolution/info`. It exports a closed list of system fields, never raw responses, hostnames, IP addresses, issue details or app inventories. Does not request Home Assistant Core API access, inspect entities, record sensor states, expose a shell, or open remote support sessions.
 
 ## Development limitations
 
-This is an experimental dev release, not a production remote-support agent. SMS, installer replacement on an existing home, rich health monitoring, updates, remote transport, duplicate/restored device detection, and credential rotation are not enabled yet. Customer approvals in the web portal record consent but do not open remote transport in this release.
+This is an experimental dev release, not a production remote-support agent. SMS, installer replacement on an existing home, CPU/memory statistics, per-device diagnostics, installing updates, remote transport, duplicate/restored device detection, and credential rotation are not enabled yet. Customer approvals in the web portal record consent but do not open remote transport in this release.
 
 Disconnect stops the local connection immediately; if offline, cloud disconnection retries when connectivity returns. Removing the installer in the owner portal blocks that company's reads immediately; the owner retains the paired installation. An installer using an independent HA account or VPN must be removed separately.
 
@@ -44,3 +44,5 @@ node_modules/.bin/esbuild home-assistant/frontend/qr-code.js --bundle --platform
 ```
 
 Bundled dependency licenses are in `smarty_home/THIRD_PARTY_NOTICES.md`. QR contents stay in the app; no external QR service is used.
+
+System reports are visible to the homeowner and the currently linked company’s permitted teammates. Removing the installer immediately blocks its reads. Disconnecting or replacing the app credential clears the previous report. Missing measurements are shown as unavailable, never as zero or healthy. Update availability is reported; no updates are installed.

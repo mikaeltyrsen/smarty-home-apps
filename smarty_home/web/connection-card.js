@@ -13,13 +13,13 @@ function createConnectionCard(get) {
   let lastQR='',revision=0,expiryTimer;
   function render(data,link){
     if(expiryTimer!==undefined){clearInterval(expiryTimer);expiryTimer=undefined;}
-    const state=connectionState(data),terminal=['connected','expired','cancelled'].includes(state);
-    get('connection-card').hidden=!(data.pending||(data.paired&&!!data.setupUrl));
+    const state=connectionState(data),terminal=data.paired||['connected','expired','cancelled'].includes(state);
+    get('connection-card').hidden=!(data.pending||data.paired);
     get('connection-card').dataset.state=state;
     get('connection-details').hidden=terminal||!data.setupUrl;
     get('continue-owner').hidden=terminal||!data.setupUrl;
     const title={waiting:'Waiting for connection',connected:'You’re connected.',expired:'This setup link expired',cancelled:'Setup cancelled',offline:'Checking your connection',preparing:'Getting setup ready'};
-    const description={waiting:'Finish setup in Smarty Home.',connected:'Your home is ready in Smarty Home.',expired:'Cancel this setup and start again for a fresh link.',cancelled:'This setup is no longer available.',offline:'We’ll check again automatically.',preparing:'Retry if your connection was interrupted.'};
+    const description={waiting:'Finish setup in Smarty Home.',connected:data.home?.claimed===false?'Your home is ready in Smarty Home. Sign up to claim your home.':'Your home is ready in Smarty Home.',expired:'Cancel this setup and start again for a fresh link.',cancelled:'This setup is no longer available.',offline:'We’ll check again automatically.',preparing:'Retry if your connection was interrupted.'};
     get('connection-title').textContent=title[state];get('pending-status').textContent=description[state];
     const code=data.setupCode||'';
     get('match-code').textContent=code.length===8?code.slice(0,4)+'–'+code.slice(4):code;
