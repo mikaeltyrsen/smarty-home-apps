@@ -15,8 +15,10 @@
    <div id="homeowner" hidden><dt>Homeowner</dt><dd id="homeowner-name"></dd></div>
    <div><dt>Installer</dt><dd><span id="company"></span><small id="installer-approval" hidden>Awaiting homeowner approval</small></dd></div>
   </dl>
+  <div id="claim-home-actions" hidden><button id="claim-home">Claim your home ↗</button><a id="continue-claim" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue to claim your home ↗</a><p id="claim-account-hint" class="claim-account-hint"></p></div>
+  <details id="email-handoff" hidden><summary>Email a claim link instead</summary>
   <p id="invitation-state" class="invitation-summary" role="status"></p><p id="invitation-date" class="invitation-date" hidden></p>
-  <form id="invite" hidden><label>Customer email<input id="email" type="email" required maxlength="254" autocomplete="email"></label><button id="send-invitation">Send invitation</button><p id="invitation-status" role="status" hidden></p></form>
+  <form id="invite" hidden><label>Homeowner email<input id="email" type="email" required maxlength="254" autocomplete="email"></label><button id="send-invitation">Email claim link</button><p id="invitation-status" role="status" hidden></p></form></details>
   <section class="connection-summary" aria-labelledby="health-heading">
    <div class="ownership-heading"><h3 id="health-heading">Connection</h3><span id="connection-health" class="status-pill"></span></div>
    <dl class="home-facts"><div><dt>Last contact</dt><dd id="last-contact"></dd></div><div><dt>Last health report</dt><dd id="last-report"></dd></div></dl>

@@ -138,6 +138,52 @@ func TestPairingKeepsIdentityWhenResponsesAreLost(t *testing.T) {
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+func TestDirectClaimHandoff(t *testing.T) {
+	for _, test := range []struct {
+		link string
+		want int
+	}{
+		{"https://smartyhome.example/claim-home?token=" + strings.Repeat("A", 43), 200},
+		{"https://other.example/claim-home?token=" + strings.Repeat("A", 43), 502},
+		{"https://smartyhome.example/claim-home?token=bad", 502},
+		{"https://smartyhome.example/claim-home?token=" + strings.Repeat("A", 43) + "&next=https://other.example", 502},
+	} {
+		a := &agent{options: options{Users: []string{"owner"}, APIOrigin: "https://api.smartyhome.example", WebsiteURL: "https://smartyhome.example"}, state: state{Credential: randomToken()}, csrf: randomToken()}
+		calls := 0
+		a.client = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			calls++
+			if r.URL.Path != "/v1/claim-link" || r.Header.Get("Authorization") != "Bearer "+a.state.Credential {
+				t.Fatal("unexpected claim request")
+			}
+			body, _ := io.ReadAll(r.Body)
+			if string(body) != "{}" {
+				t.Fatal("claim must use stored recipient")
+			}
+			payload, _ := json.Marshal(map[string]string{"url": test.link, "expiresAt": time.Now().Add(15 * time.Minute).Format(time.RFC3339)})
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(payload))), Header: make(http.Header)}, nil
+		})}
+		request := func(csrf string) *httptest.ResponseRecorder {
+			r := httptest.NewRequest("POST", "/claim-link", strings.NewReader("{}"))
+			r.RemoteAddr = "172.30.32.2:1"
+			r.Header.Set("X-Remote-User-Id", "owner")
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("X-CSRF-Token", csrf)
+			w := httptest.NewRecorder()
+			a.serve(w, r)
+			return w
+		}
+		if request("invalid").Code != 403 || calls != 0 {
+			t.Fatal("missing CSRF protection")
+		}
+		w := request(a.csrf)
+		if w.Code != test.want {
+			t.Fatalf("claim got %d, want %d", w.Code, test.want)
+		}
+		if strings.Contains(w.Body.String(), a.state.Credential) {
+			t.Fatal("credential leaked")
+		}
+	}
+}
 func TestOwnerSetupAndRecovery(t *testing.T) {
 	approved := false
 	cancelled := false

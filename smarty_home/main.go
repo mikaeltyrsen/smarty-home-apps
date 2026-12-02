@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-const version = "0.5.0"
+const version = "0.5.1"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -377,6 +377,24 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		reply(w, 200, map[string]string{"message": message})
+	case "/claim-link":
+		if a.state.Disabled || a.state.Pending || a.state.Credential == "" {
+			reply(w, 409, map[string]string{"error": "Connect the home first."})
+			return
+		}
+		claim, _, err := a.api("claim-link", map[string]any{}, a.state.Credential)
+		if err != nil {
+			reply(w, 409, map[string]string{"error": "Could not open your claim. Refresh and try again."})
+			return
+		}
+		link, _ := claim["url"].(string)
+		parsed, parseErr := url.Parse(link)
+		origin, _, originErr := websiteLink(a.options.WebsiteURL)
+		if parseErr != nil || originErr != nil || parsed.Scheme+"://"+parsed.Host != origin || parsed.User != nil || parsed.Path != "/claim-home" || parsed.Fragment != "" || len(parsed.Query()) != 1 || len(parsed.Query()["token"]) != 1 || !tokenPattern.MatchString(parsed.Query().Get("token")) {
+			reply(w, 502, map[string]string{"error": "Unexpected claim address."})
+			return
+		}
+		reply(w, 200, claim)
 	case "/invitation":
 		if a.state.Disabled || a.state.Credential == "" {
 			reply(w, 409, map[string]string{"error": "Connect the home first."})

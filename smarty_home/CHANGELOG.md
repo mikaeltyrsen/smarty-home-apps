@@ -1,3 +1,7 @@
+# 0.5.1
+
+Make Claim your home the primary action after an installer connects an unclaimed home. Open sign-in/sign-up directly and return to the existing ownership and installer approval screen. Claim links expire after 15 minutes, require the verified homeowner email and do not send email or invalidate emailed links. Email handoff is a secondary expandable option. Show Open Smarty Home after claiming.
+
 # 0.5.0
 
 Add the connected-home dashboard: homeowner claim status, current installer, last successful contact and health report, and Open Smarty Home. The portal link uses the configured website and checks the signed-in user's home permissions.

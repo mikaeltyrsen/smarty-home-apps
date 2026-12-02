@@ -31,6 +31,17 @@ $('installer-continue').onclick=()=>startSetup('installer','signin');$('installe
 $('owner-sign-in').onclick=()=>startSetup('owner','signin');$('owner-sign-up').onclick=()=>startSetup('owner','signup');
 $('retry-owner').onclick=()=>startSetup(setupKind,ownerIntent,false);
 $('cancel-owner').onclick=()=>send('disconnect',{});
+$('claim-home').onclick=async()=>{
+ if(busy)return;
+ const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
+ const result=await send('claim-link',{});
+ if(result?.url){
+  const destination=new URL(result.url),next=destination.pathname+destination.search;
+  destination.pathname='/sign-in';destination.search=new URLSearchParams({mode:'signup',next}).toString();
+  connectedHome.claimReady(destination.href,result.expiresAt);
+  if(tab)tab.location.replace(destination.href);
+ }else if(tab)tab.close();
+};
 $('invite').addEventListener('submit',async e=>{e.preventDefault();$('invitation-status').hidden=true;const result=await send('invitation',{email:$('email').value.trim()});if(result){connectedHome.invited();await refresh();$('invitation-status').textContent=result.message||'Invitation sent.';$('invitation-status').hidden=false;}});
 $('disconnect').addEventListener('click',()=>{if(confirm('Disconnect Smarty Home from this installation? Your home record and local Home Assistant will keep working.'))send('disconnect',{});});
 refresh();setInterval(()=>{if(!busy)refresh();},5000);
