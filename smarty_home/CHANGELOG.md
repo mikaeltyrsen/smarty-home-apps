@@ -1,3 +1,9 @@
+# 0.5.0
+
+Add the connected-home dashboard: homeowner claim status, current installer, last successful contact and health report, and Open Smarty Home. The portal link uses the configured website and checks the signed-in user's home permissions.
+
+Show invitation acceptance, failure and expiration separately. After claiming, replace the invitation form with the homeowner's name. Preserve edited email addresses while polling. Reconnection clearly labels cached details; rejected credentials clear them. No additional Home Assistant permissions or remote controls.
+
 # 0.4.0
 
 Add privacy-limited system reports: Core, OS and Supervisor versions and update flags, Supervisor health/support, system repair count and disk space. Read only fixed Supervisor information endpoints with the default role. No Core API, private household data, controls or remote support tunnel.

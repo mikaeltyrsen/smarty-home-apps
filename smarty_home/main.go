@@ -22,7 +22,7 @@ import (
 	"time"
 )
 
-const version = "0.4.0"
+const version = "0.5.0"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -46,16 +46,29 @@ type state struct {
 	SetupExpiresAt string `json:"setup_expires_at,omitempty"`
 }
 type agent struct {
-	mu          sync.Mutex
-	options     options
-	state       state
-	path        string
-	csrf        string
-	status      map[string]any
-	online      bool
-	client      *http.Client
-	monitor     *monitorCollector
-	lastMonitor time.Time
+	mu           sync.Mutex
+	options      options
+	state        state
+	path         string
+	csrf         string
+	status       map[string]any
+	online       bool
+	client       *http.Client
+	monitor      *monitorCollector
+	lastMonitor  time.Time
+	reportFailed bool
+}
+
+func (a *agent) portalURL() string {
+	origin, _, err := websiteLink(a.options.WebsiteURL)
+	if err != nil || a.state.Disabled || a.state.Pending || a.state.Credential == "" {
+		return ""
+	}
+	homeID, _ := a.status["homeId"].(string)
+	if !regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`).MatchString(homeID) {
+		return origin
+	}
+	return origin + "/open-home?home=" + url.QueryEscape(homeID)
 }
 
 func randomToken() string {
@@ -166,15 +179,22 @@ func (a *agent) heartbeat() {
 		a.state.Pending = false
 		_ = a.save()
 	}
-	s, _, e := a.api("status", map[string]any{"version": version}, a.state.Credential)
+	s, status, e := a.api("status", map[string]any{"version": version}, a.state.Credential)
 	a.online = e == nil
+	if status == http.StatusUnauthorized {
+		a.status = nil
+	}
 	if e == nil {
 		a.status = s
 		if a.monitor != nil && time.Since(a.lastMonitor) >= time.Minute {
 			a.lastMonitor = time.Now()
 			// Only collect after successful device authentication, and keep reporting
 			// failures separate from the installation's online heartbeat.
-			_, _, _ = a.api("monitoring", a.monitor.collect(), a.state.Credential)
+			report, _, reportErr := a.api("monitoring", a.monitor.collect(), a.state.Credential)
+			a.reportFailed = reportErr != nil
+			if reportErr == nil {
+				a.status["lastReportAt"] = report["receivedAt"]
+			}
 		}
 	}
 }
@@ -200,7 +220,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			authorized = true
 		}
 	}
-	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/qr-code.js" || r.URL.Path == "/connection-card.js" || r.URL.Path == "/style.css") {
+	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/qr-code.js" || r.URL.Path == "/connection-card.js" || r.URL.Path == "/connected-home.js" || r.URL.Path == "/style.css") {
 		if r.URL.Path == "/" {
 			websiteURL, websiteHost, err := websiteLink(a.options.WebsiteURL)
 			if err != nil {
@@ -241,7 +261,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 				return a.state.SetupToken[:8]
 			}
 			return ""
-		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "csrf": a.csrf})
+		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "csrf": a.csrf})
 		return
 	}
 	if r.Method != "POST" {
@@ -367,6 +387,10 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			payload["email"] = body.Email
 		}
 		_, _, e := a.api("invitation", payload, a.state.Credential)
+		// Refresh the handoff after either send outcome, without waiting for a heartbeat.
+		if s, _, err := a.api("status", map[string]any{"version": version}, a.state.Credential); err == nil {
+			a.status = s
+		}
 		if e != nil {
 			reply(w, 409, map[string]string{"error": e.Error()})
 			return

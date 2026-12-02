@@ -1,7 +1,7 @@
 /* One waiting surface for both installer and homeowner handoffs. */
 function connectionState(data, now=Date.now()) {
   if(data.paused)return 'cancelled';
-  if(data.paired)return data.online?'connected':'offline';
+  if(data.paired){const lastSeen=Date.parse(data.home?.lastSeenAt||'');return data.online&&(!Number.isFinite(lastSeen)||now-lastSeen<90000)?'connected':'offline';}
   if(data.home?.state==='cancelled')return 'cancelled';
   const expires=Date.parse(data.setupExpiresAt||data.home?.expiresAt||'');
   if(data.home?.state==='expired'||(Number.isFinite(expires)&&expires<=now))return 'expired';

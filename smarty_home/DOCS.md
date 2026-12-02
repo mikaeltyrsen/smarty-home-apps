@@ -46,3 +46,11 @@ Do not publish identity files or backups containing them. Treat a restored copy 
 The Go app uses the standard library only. Run `go test ./...` in `smarty_home`. Source is intentionally safe to inspect: there are no backend credentials, email provider keys, or shared installer secrets here.
 
 System reports are visible to the homeowner and the currently linked company’s permitted teammates. Removing the installer immediately blocks its reads. Disconnecting or replacing the app credential clears the previous report. Missing measurements are shown as unavailable, never as zero or healthy. Update availability is reported; no updates are installed.
+
+## Connected dashboard
+
+After setup, the app shows the home name, whether the homeowner has claimed it, the linked installer, and timestamps for the last confirmed contact and health report. Open Smarty Home opens that home after normal portal sign-in and permission checks; the app never supplies a user session.
+
+An unclaimed home can show an invitation as sent, expired, failed, or not yet confirmed. Sent means the email provider accepted it, not that the customer received or opened it. Older invitations without a recorded sending receipt remain unconfirmed. Resending prepares a fresh link and revokes the old one. Only authorized local Home Assistant users can use these controls; the API independently checks the installation and installer relationship.
+
+Claimed homes replace the email form with the homeowner's name. A connection interruption shows the last confirmed information while the app retries. Health-report failures are shown separately from platform connectivity. The app does not enable remote support or execute updates.

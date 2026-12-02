@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestIngressAndCSRF(t *testing.T) {
@@ -250,5 +251,44 @@ func TestInstallerSetupAndRecovery(t *testing.T) {
 	}
 	if w := send("/disconnect"); w.Code != 200 || !cancelled || a.state.Credential != "" {
 		t.Fatal("owner cancellation not persisted")
+	}
+}
+
+func TestConnectedDashboardReportsOnlySuccessfulReceipts(t *testing.T) {
+	failReport := false
+	denyStatus := false
+	a := &agent{options: options{APIOrigin: "https://api.smarty.example", WebsiteURL: "https://smarty.example"}, state: state{Credential: randomToken()}, monitor: &monitorCollector{}}
+	a.client = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		code, body := 200, `{"homeId":"550e8400-e29b-41d4-a716-446655440000","lastReportAt":"2026-12-01T01:00:00Z"}`
+		if r.URL.Path == "/v1/monitoring" {
+			body = `{"receivedAt":"2026-12-01T02:00:00Z"}`
+			if failReport {
+				code = 503
+				body = `{"error":"Try later"}`
+			}
+		}
+		if r.URL.Path == "/v1/status" && denyStatus {
+			code = 401
+			body = `{"error":"Disconnected"}`
+		}
+		return &http.Response{StatusCode: code, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})}
+	a.heartbeat()
+	if a.status["lastReportAt"] != "2026-12-01T02:00:00Z" || a.reportFailed || !a.online {
+		t.Fatal("successful receipt missing")
+	}
+	if a.portalURL() != "https://smarty.example/open-home?home=550e8400-e29b-41d4-a716-446655440000" {
+		t.Fatal("home link must use configured website without credentials")
+	}
+	failReport = true
+	a.lastMonitor = time.Time{}
+	a.heartbeat()
+	if a.status["lastReportAt"] != "2026-12-01T01:00:00Z" || !a.reportFailed || !a.online {
+		t.Fatal("failed report must retain server-confirmed time, distinct from online heartbeat")
+	}
+	denyStatus = true
+	a.heartbeat()
+	if a.status != nil || a.online {
+		t.Fatal("revoked credential must clear cached homeowner details")
 	}
 }
