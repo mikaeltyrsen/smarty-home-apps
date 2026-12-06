@@ -84,7 +84,7 @@ func (a *agent) revokeSupport() {
 }
 func (a *agent) enableSupport(code string) error {
 	if a.supportToken == "" {
-		return errors.New("Update the Smarty Home app before enabling support.")
+		return errors.New("Update the Smarty Homes app before enabling support.")
 	}
 	if a.state.Disabled || a.state.Pending || a.state.Credential == "" || a.state.Support != nil {
 		return errors.New("Connect your home and finish any pending support removal first.")

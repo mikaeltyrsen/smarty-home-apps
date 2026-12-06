@@ -1,6 +1,6 @@
 {
   "domain": "smarty_home_support",
-  "name": "Smarty Home Support (Development)",
+  "name": "Smarty Homes Support (Development)",
   "version": "0.1.0",
   "config_flow": true,
   "documentation": "https://github.com/mikaeltyrsen/smarty-home-apps",

@@ -29,7 +29,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         data = await response.json()
                     await self.async_set_unique_id(data["homeId"])
                     self._abort_if_unique_id_configured()
-                    return self.async_create_entry(title="Smarty Home Support", data={"gateway_url": origin, "credential": key, "home_id": data["homeId"]})
+                    return self.async_create_entry(title="Smarty Homes Support", data={"gateway_url": origin, "credential": key, "home_id": data["homeId"]})
                 except (ValueError, KeyError, OSError, aiohttp.ClientError, TimeoutError):
                     errors["base"] = "cannot_connect"
         return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required("gateway_url", default="https://support.smartyhome.zctrl.io"): str, vol.Required("pairing_code"): str}), errors=errors)

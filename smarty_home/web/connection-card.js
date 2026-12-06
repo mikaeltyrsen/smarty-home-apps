@@ -19,7 +19,7 @@ function createConnectionCard(get) {
     get('connection-details').hidden=terminal||!data.setupUrl;
     get('continue-owner').hidden=terminal||!data.setupUrl;
     const title={waiting:'Waiting for connection',connected:'You’re connected.',expired:'This setup link expired',cancelled:'Setup cancelled',offline:'Checking your connection',preparing:'Getting setup ready'};
-    const description={waiting:'Finish setup in Smarty Home.',connected:data.home?.claimed===false?'Home Assistant is connected. Claim your home to manage it in Smarty Home.':'Your home is ready in Smarty Home.',expired:'Cancel this setup and start again for a fresh link.',cancelled:'This setup is no longer available.',offline:'We’ll check again automatically.',preparing:'Retry if your connection was interrupted.'};
+    const description={waiting:'Finish setup in Smarty Homes.',connected:data.home?.claimed===false?'Home Assistant is connected. Claim your home to manage it in Smarty Homes.':'Your home is ready in Smarty Homes.',expired:'Cancel this setup and start again for a fresh link.',cancelled:'This setup is no longer available.',offline:'We’ll check again automatically.',preparing:'Retry if your connection was interrupted.'};
     get('connection-title').textContent=title[state];get('pending-status').textContent=description[state];
     const code=data.setupCode||'';
     get('match-code').textContent=code.length===8?code.slice(0,4)+'–'+code.slice(4):code;

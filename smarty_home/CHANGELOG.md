@@ -1,3 +1,7 @@
+# 0.6.1
+
+Rename the app and its connection and support screens to Smarty Homes. Keep existing app identifiers, saved connections and configured development domains.
+
 # 0.6.0
 
 Combine private monitoring and homeowner-approved remote support in this App. No separate Core custom integration or Core restart is needed for new setups.
@@ -6,15 +10,15 @@ Combine private monitoring and homeowner-approved remote support in this App. No
 
 Add support setup, connection state and a local off switch. Close local HTTP/WebSocket work on lease expiry, revocation, disconnect or disable; retry cloud credential removal after an offline disable. Block account/token-management and Supervisor requests; never relay the real local credential. Bound request sizes and session counts.
 
-Home Assistant records the App/Supervisor identity. Smarty Home records the named technician and approval. This is broad Core configuration access, not a sandbox for individual devices. Other Apps' ingress, Supervisor/OS administration, local HTTPS/custom Core ports and large/streaming transfers remain unsupported.
+Home Assistant records the App/Supervisor identity. Smarty Homes records the named technician and approval. This is broad Core configuration access, not a sandbox for individual devices. Other Apps' ingress, Supervisor/OS administration, local HTTPS/custom Core ports and large/streaming transfers remain unsupported.
 
 # 0.5.1
 
-Make Claim your home the primary action after an installer connects an unclaimed home. Open sign-in/sign-up directly and return to the existing ownership and installer approval screen. Claim links expire after 15 minutes, require the verified homeowner email and do not send email or invalidate emailed links. Email handoff is a secondary expandable option. Show Open Smarty Home after claiming.
+Make Claim your home the primary action after an installer connects an unclaimed home. Open sign-in/sign-up directly and return to the existing ownership and installer approval screen. Claim links expire after 15 minutes, require the verified homeowner email and do not send email or invalidate emailed links. Email handoff is a secondary expandable option. Show Open Smarty Homes after claiming.
 
 # 0.5.0
 
-Add the connected-home dashboard: homeowner claim status, current installer, last successful contact and health report, and Open Smarty Home. The portal link uses the configured website and checks the signed-in user's home permissions.
+Add the connected-home dashboard: homeowner claim status, current installer, last successful contact and health report, and Open Smarty Homes. The portal link uses the configured website and checks the signed-in user's home permissions.
 
 Show invitation acceptance, failure and expiration separately. After claiming, replace the invitation form with the homeowner's name. Preserve edited email addresses while polling. Reconnection clearly labels cached details; rejected credentials clear them. No additional Home Assistant permissions or remote controls.
 

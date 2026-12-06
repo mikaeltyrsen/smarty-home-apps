@@ -135,7 +135,7 @@ func (a *agent) api(path string, body any, credential string) (map[string]any, i
 	}
 	r, e := a.client.Do(req)
 	if e != nil {
-		return nil, 0, errors.New("Cannot reach Smarty Home. Check your internet connection and try again.")
+		return nil, 0, errors.New("Cannot reach Smarty Homes. Check your internet connection and try again.")
 	}
 	defer r.Body.Close()
 	var result map[string]any
@@ -354,7 +354,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			reply(w, 500, map[string]string{"error": "Could not save setup link. Retry."})
 			return
 		}
-		reply(w, 200, map[string]string{"message": "Finish signing in and authorize your home in Smarty Home.", "url": link})
+		reply(w, 200, map[string]string{"message": "Finish signing in and authorize your home in Smarty Homes.", "url": link})
 	case "/pair":
 		if a.state.Credential != "" {
 			reply(w, 409, map[string]string{"error": "Disconnect the existing installation first."})
@@ -495,7 +495,7 @@ func main() {
 			time.Sleep(30 * time.Second)
 		}
 	}()
-	log.Print("Smarty Home app started. Remote support requires homeowner enrollment and session approval.")
+	log.Print("Smarty Homes app started. Remote support requires homeowner enrollment and session approval.")
 	server := &http.Server{Addr: ":8099", Handler: http.HandlerFunc(a.serve), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
 	log.Fatal(server.ListenAndServe())
 }

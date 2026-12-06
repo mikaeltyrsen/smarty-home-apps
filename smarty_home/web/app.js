@@ -18,7 +18,7 @@ async function refresh(){try{
  const support=data.support||{},claimed=data.home?.claimed,active=support.activeSessions>0;
  $('support-state').textContent=active?'In progress':support.enabled?(support.online?'Ready':'Reconnecting'):'Off';
  $('support-state').dataset.state=active||support.online?'online':'pending';
- $('support-description').textContent=support.removalPending?'Support is off locally. Waiting to confirm removal in the portal.':!claimed?'Claim your home before enabling remote support.':active?'An approved support session is open. Turn off remote support to close access now.':support.enabled?'Each session needs your approval in Smarty Home. Access closes automatically when the session ends.':'Enable support here, then approve each technician’s access in Smarty Home.';
+ $('support-description').textContent=support.removalPending?'Support is off locally. Waiting to confirm removal in the portal.':!claimed?'Claim your home before enabling remote support.':active?'An approved support session is open. Turn off remote support to close access now.':support.enabled?'Each session needs your approval in Smarty Homes. Access closes automatically when the session ends.':'Enable support here, then approve each technician’s access in Smarty Homes.';
  $('support-setup').hidden=!claimed||!support.available||support.enabled||support.removalPending;
  $('support-disable').hidden=!support.enabled;
 }catch(e){$('status').hidden=true;$('error').textContent=e.message;if(lastConnection)connectionCard.render({...lastConnection,online:false},lastConnection.setupUrl?authUrl(lastConnection.setupUrl):'');connectedHome.offline();}}
@@ -49,7 +49,7 @@ $('claim-home').onclick=async()=>{
  }else if(tab)tab.close();
 };
 $('invite').addEventListener('submit',async e=>{e.preventDefault();$('invitation-status').hidden=true;const result=await send('invitation',{email:$('email').value.trim()});if(result){connectedHome.invited();await refresh();$('invitation-status').textContent=result.message||'Invitation sent.';$('invitation-status').hidden=false;}});
-$('disconnect').addEventListener('click',()=>{if(confirm('Disconnect Smarty Home from this installation? Your home record and local Home Assistant will keep working.'))send('disconnect',{});});
+$('disconnect').addEventListener('click',()=>{if(confirm('Disconnect Smarty Homes from this installation? Your home record and local Home Assistant will keep working.'))send('disconnect',{});});
 refresh();setInterval(()=>{if(!busy)refresh();},5000);
 
 $('support-setup').addEventListener('submit',async e=>{e.preventDefault();const result=await send('support-enable',{setupCode:$('support-code').value.trim()});if(result)$('support-code').value='';});

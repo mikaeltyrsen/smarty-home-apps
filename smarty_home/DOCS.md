@@ -1,16 +1,16 @@
-# Mr Smarty Home · Home Assistant apps
+# Smarty Homes · Home Assistant apps
 
 Development app for installer-led pairing and customer handoff. Install on Home Assistant OS from this repository:
 
 `https://github.com/mikaeltyrsen/smarty-home-apps`
 
-Settings → Apps → Install app → repositories → add the URL. Install **Mr Smarty Home Dev** and open its Configuration tab.
+Settings → Apps → Install app → repositories → add the URL. Install **Smarty Homes Dev** and open its Configuration tab.
 
 Set `authorized_user_ids` to the Home Assistant user IDs permitted to manage this app. The app shows the current user's ID if it is not yet authorized. Only an HA administrator can change app configuration. Restart after changing options.
 
 Set `website_url` to the public website origin (currently `https://smartyhome.zctrl.io`). The footer shows **Learn more at smartyhome.zctrl.io.** and opens the website in a new tab. Both the displayed domain and destination come from this option; HTML contains no environment-specific hostname. For a production installation, set `website_url` to the live HTTPS origin. The separate `api_origin` option controls backend API traffic, and account setup links are returned by that API. Changing the website link does not migrate a paired installation. Older configurations without this option keep the development website default.
 
-The dev API is `https://api.smartyhome.zctrl.io`. Start in this Home Assistant app and choose **I’m an installer**. Open **Continue in Smarty Home** or scan the locally generated QR code, sign in, then choose your company, customer and home. Customers and homes can be created along the way. Review the details and connect; the portal emails the customer an invitation and this app updates automatically. Company owner/admin access is required. An already claimed home must be reconnected by its homeowner, using the homeowner path.
+The dev API is `https://api.smartyhome.zctrl.io`. Start in this Home Assistant app and choose **I’m an installer**. Open **Continue in Smarty Homes** or scan the locally generated QR code, sign in, then choose your company, customer and home. Customers and homes can be created along the way. Review the details and connect; the portal emails the customer an invitation and this app updates automatically. Company owner/admin access is required. An already claimed home must be reconnected by its homeowner, using the homeowner path.
 
 Homeowners use the same short-lived link/QR pattern to sign in or create an account and authorize their home. The connection reference is shown on both screens for comparison; it does not need to be copied. Links expire after 15 minutes and can complete only once. The card animates only while waiting, with a static reduced-motion alternative, and stops on connection, expiry, cancellation or loss of connectivity.
 
@@ -18,7 +18,7 @@ Email can be corrected and an invitation resent until ownership is claimed. Conn
 
 ## Homeowner setup and reinstall
 
-Choose **I’m the homeowner**, then **Create a new account** or **I already have an account**. The selected account page opens directly in a new tab, outside the Home Assistant iframe. After Google/email sign-in or signup, you return to authorize your home. Phone signup uses SMS verification when the platform has Twilio Verify configured. No home-connection code needs to be copied or entered. If the browser blocks the new tab, use **Continue in Smarty Home**. The app never receives your Google or Smarty Home password or account session.
+Choose **I’m the homeowner**, then **Create a new account** or **I already have an account**. The selected account page opens directly in a new tab, outside the Home Assistant iframe. After Google/email sign-in or signup, you return to authorize your home. Phone signup uses SMS verification when the platform has Twilio Verify configured. No home-connection code needs to be copied or entered. If the browser blocks the new tab, use **Continue in Smarty Homes**. The app never receives your Google or Smarty Homes password or account session.
 
 Existing homes appear first. Choose the correct home to reconnect, or **Add a new home**. If the previous installation is still registered, explicitly confirm replacement. Reconnection keeps the home, history and installer relationships; it replaces the installation credential and revokes existing support approvals. It never guesses which home belongs to this physical device. A new home belongs directly to the homeowner, without requiring a company or installer.
 
@@ -49,7 +49,7 @@ System reports are visible to the homeowner and the currently linked company’s
 
 ## Connected dashboard
 
-After setup, the app shows the home name, whether the homeowner has claimed it, the linked installer, and timestamps for the last confirmed contact and health report. Open Smarty Home opens that home after normal portal sign-in and permission checks; the app never supplies a user session.
+After setup, the app shows the home name, whether the homeowner has claimed it, the linked installer, and timestamps for the last confirmed contact and health report. Open Smarty Homes opens that home after normal portal sign-in and permission checks; the app never supplies a user session.
 
 An unclaimed home can show an invitation as sent, expired, failed, or not yet confirmed. Sent means the email provider accepted it, not that the customer received or opened it. Older invitations without a recorded sending receipt remain unconfirmed. Resending prepares a fresh link and revokes the old one. Only authorized local Home Assistant users can use these controls; the API independently checks the installation and installer relationship.
 
@@ -61,17 +61,17 @@ Claimed homes replace the email form with the homeowner's name. A connection int
 1. Update this App. It now requests Core API administrator access; review this permission change before installing the update. No separate integration is needed.
 2. Claim the home in the homeowner portal. In that home, choose **Set up support connection**. A fresh sign-in (or fresh second-factor verification if enabled) is required.
 3. In this App, paste the ten-minute setup code under **Remote support**, then choose **Enable remote support**. The code must belong to this exact home. The code is consumed once.
-4. When a technician requests access, review their identity, reason and time limit in Smarty Home. The installer can then choose **Open Home Assistant**, without a homeowner password or permanent technician account.
+4. When a technician requests access, review their identity, reason and time limit in Smarty Homes. The installer can then choose **Open Home Assistant**, without a homeowner password or permanent technician account.
 5. **Turn off remote support** closes local support immediately and removes the connector credential in the cloud. If offline, removal retries automatically and the saved local setting stays off. Monitoring continues. To re-enable, create a new homeowner setup code.
 
 `support_origin` is the HTTPS gateway origin, currently `https://support.smartyhome.zctrl.io`. Production deployments must configure the live value alongside `api_origin` and `website_url`. It is an administrator-controlled setting, never supplied by an installer session.
 
 The App keeps the Supervisor credential local and inserts it only into requests to fixed internal Supervisor endpoints. The browser receives an inert proxy marker, not a usable Home Assistant token. It opens no inbound router port. The local bridge requires a renewable 20-second lease, accepts at most 25 seconds for clock tolerance, and enforces the absolute consent deadline. Gateway revocation normally reaches the App within five seconds; a stalled gateway is bounded by the last local lease. Stopping the App also closes support.
 
-Home Assistant logs actions under the App/Supervisor identity, not a separate named technician. Smarty Home records the technician, approval and session events; this is not a complete per-action HA audit trail. Account creation, token management and Supervisor administration are blocked at the bridge. Approved Core configuration access is still broad: automations and integrations may expose sensitive information, and configuration changes can outlive the session. This is not a sandbox restricted to individual devices.
+Home Assistant logs actions under the App/Supervisor identity, not a separate named technician. Smarty Homes records the technician, approval and session events; this is not a complete per-action HA audit trail. Account creation, token management and Supervisor administration are blocked at the bridge. Approved Core configuration access is still broad: automations and integrations may expose sensitive information, and configuration changes can outlive the session. This is not a sandbox restricted to individual devices.
 
 Tested with real Core 2026.12.0b3 and a simulated Supervisor proxy. Validate on HA OS before rollout. Uses the standard local HTTP frontend at `homeassistant:8123`. Local HTTPS/custom Core ports, other Apps' ingress, Supervisor/OS administration, large uploads and streaming downloads are not supported. TLS certificate verification is never disabled.
 
 ### Moving from the development companion
 
-Leave the old companion idle until the combined App is verified. Preparing a new connector in the homeowner portal invalidates old connector credentials and sessions. Enroll the new App using that code, complete an approved session, and check revocation before removing the old integration. Do not copy its credentials into the App or remove an active integration first. New installations only install the Smarty Home App.
+Leave the old companion idle until the combined App is verified. Preparing a new connector in the homeowner portal invalidates old connector credentials and sessions. Enroll the new App using that code, complete an approved session, and check revocation before removing the old integration. Do not copy its credentials into the App or remove an active integration first. New installations only install the Smarty Homes App.
