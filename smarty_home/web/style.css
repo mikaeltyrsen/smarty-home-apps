@@ -50,3 +50,9 @@ button:not(.back):not(:disabled):active,.button:active{box-shadow:var(--button-s
 #claim-home-actions{margin-top:24px}#claim-home{width:100%}.claim-account-hint{font-size:13px;line-height:1.6;margin:12px 0 0;overflow-wrap:anywhere}#email-handoff{margin-top:12px}#email-handoff summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#29362c;list-style:none}#email-handoff summary::before{content:"+";font-size:20px;font-weight:400}#email-handoff[open] summary::before{content:"−"}#email-handoff summary:focus-visible{outline:2px solid #06cf30;border-radius:6px}#email-handoff .invitation-summary{margin-top:4px}
 
 .support-panel{padding:24px;margin-bottom:24px;border-radius:24px}.support-panel form{margin-top:20px}.support-panel .muted{margin:10px 0 20px}.support-panel .ownership-heading{margin-top:0}
+
+.service-subscription-price{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+.service-subscription-warning{color:#b42335}
+.status-pill[data-state="unpaid"]{color:#a32323;background:rgba(190,50,50,.12)}
+
+.log-sharing-choice{display:flex;align-items:center;gap:12px;min-height:44px;text-align:left;margin:16px 0;cursor:pointer}.log-sharing-choice input{width:20px;height:20px;margin:0;flex-shrink:0;accent-color:#08a83b}.log-sharing-choice input:focus-visible{outline:2px solid #08a83b;outline-offset:4px}.log-sharing-choice input:disabled{cursor:not-allowed;opacity:.6}

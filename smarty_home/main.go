@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "0.6.0"
+const version = "0.9.0"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -59,6 +59,7 @@ type agent struct {
 	client        *http.Client
 	monitor       *monitorCollector
 	lastMonitor   time.Time
+	lastLogs      time.Time
 	reportFailed  bool
 	supportToken  string
 	support       *supportBridge
@@ -194,6 +195,7 @@ func (a *agent) heartbeat() {
 	}
 	if e == nil {
 		a.status = s
+		a.shareLogs()
 		if a.monitor != nil && time.Since(a.lastMonitor) >= time.Minute {
 			a.lastMonitor = time.Now()
 			// Only collect after successful device authentication, and keep reporting
@@ -269,7 +271,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 				return a.state.SetupToken[:8]
 			}
 			return ""
-		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "support": a.supportStatus(), "csrf": a.csrf})
+		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "support": a.supportStatus(), "logs": a.logSettings(user), "csrf": a.csrf})
 		return
 	}
 	if r.Method != "POST" {
@@ -283,6 +285,8 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		SetupCode string `json:"setupCode"`
 		Email     string `json:"email"`
+		CompanyID string `json:"companyId"`
+		Enabled   *bool  `json:"enabled"`
 	}
 	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
 	d.DisallowUnknownFields()
@@ -291,6 +295,21 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch r.URL.Path {
+	case "/logs/permission":
+		if a.state.Disabled || a.state.Pending || a.state.Credential == "" || a.monitor == nil || body.Enabled == nil || !supportID.MatchString(body.CompanyID) || !a.monitor.isHomeOwner(user) {
+			reply(w, 403, map[string]string{"error": "Only the Home Assistant owner can change log sharing here. You can also use the homeowner portal."})
+			return
+		}
+		_, code, err := a.api("logs/permission", map[string]any{"companyId": body.CompanyID, "enabled": *body.Enabled}, a.state.Credential)
+		if err != nil {
+			if code < 400 {
+				code = 503
+			}
+			reply(w, code, map[string]string{"error": "Log sharing was not saved. Check the connection and try again."})
+			return
+		}
+		a.lastLogs = time.Time{}
+		reply(w, 200, map[string]string{"message": "Log sharing saved."})
 	case "/support-enable":
 		if err := a.enableSupport(body.SetupCode); err != nil {
 			reply(w, 409, map[string]string{"error": err.Error()})

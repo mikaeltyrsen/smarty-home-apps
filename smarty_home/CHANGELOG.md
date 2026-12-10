@@ -1,3 +1,16 @@
+# 0.9.0
+
+- Add synchronized diagnostic-log sharing checkboxes in the Home Assistant app and homeowner portal. Sharing is off by default and grants ongoing read-only access to the connected company’s authorized team.
+- Verify the active Home Assistant owner before local permission changes. Collect bounded, redacted warnings/errors only after fresh consent; revocation removes the shared snapshot. Remote-support approval remains separate.
+
+# 0.8.0
+
+- Show optional installer service subscriptions, signup links, and unpaid warnings in the connected home dashboard.
+
+## 0.7.0
+
+Add leased MCP tools to the existing outbound support bridge for the installer webchat. Inspect selected entity states, Home Assistant status, and automation structure. Support explicit, bounded light/switch/fan/climate/cover controls and automation enable/disable. No separate integration or inbound port is needed. The gateway requires homeowner AI consent and technician confirmation for writes. Local lease expiry cancels MCP requests.
+
 # 0.6.1
 
 Rename the app and its connection and support screens to Smarty Homes. Keep existing app identifiers, saved connections and configured development domains.

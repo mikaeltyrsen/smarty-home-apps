@@ -1,6 +1,27 @@
 /* The dashboard renders only the authenticated installation's allowlisted status. */
 function createConnectedHome(get) {
   let emailHome='',emailDirty=false,claimIdentity='',claimExpires=0;
+  function renderSubscription(subscription) {
+    const visible=!!subscription&&/^[0-9a-f-]{36}$/i.test(subscription.id||'');
+    get('service-subscription').hidden=!visible;
+    get('service-subscription-link').removeAttribute('href');
+    get('service-subscription-warning').textContent='';
+    if(!visible)return;
+    const end=Date.parse(subscription.currentPeriodEnd||'');
+    const active=!subscription.paymentReview&&['active','trialing'].includes(subscription.status)&&Number.isFinite(end)&&end>Date.now();
+    const pending=['pending','incomplete','incomplete_expired'].includes(subscription.status);
+    const unpaid=['past_due','unpaid'].includes(subscription.status);
+    get('service-subscription-title').textContent=subscription.title;
+    get('service-subscription-price').textContent=new Intl.NumberFormat(undefined,{style:'currency',currency:subscription.currency}).format(subscription.amountCents/100)+' / '+subscription.interval;
+    get('service-subscription-status').textContent=subscription.paymentReview?'Payment needs review':active?(subscription.status==='trialing'?'Trial active':'Active'):pending?'Subscription required':unpaid?'Payment overdue':'Subscription inactive';
+    get('service-subscription-status').dataset.state=active?'online':unpaid?'unpaid':'pending';
+    get('service-subscription-warning').hidden=active;
+    get('service-subscription-warning').textContent=subscription.paymentReview?'Your service company is reviewing a payment issue. Contact them for help.':active?'':pending?'Subscribe to activate your service plan.':unpaid?'Your service payment needs attention. Update your payment to keep your plan current.':'Review your subscription to continue service.';
+    get('service-subscription-note').textContent=active?(subscription.cancelAtPeriodEnd?'Your subscription ends '+stamp(subscription.currentPeriodEnd)+'.':'Your service subscription is up to date.'):'Sign in with the account that owns this home. Claim your home first if you haven’t already.';
+    get('service-subscription-link').textContent=(active?'Manage subscription':pending?'Subscribe':unpaid?'Resolve payment':'Review subscription')+' ↗';
+    // The destination uses the configured, validated website origin, never a provider URL from a report.
+    get('service-subscription-link').href=get('open-home').dataset.website+'/service-subscriptions/'+subscription.id;
+  }
   function clearClaim(){claimExpires=0;get('continue-claim').hidden=true;get('continue-claim').removeAttribute('href');get('claim-home').hidden=false;}
   get('email').addEventListener('input',()=>{emailDirty=true;});
   const stamp=value=>{
@@ -10,6 +31,7 @@ function createConnectedHome(get) {
   function render(data) {
     const home=data.home,visible=!!(data.paired&&home?.homeName&&!data.paused);
     get('home-name').hidden=get('connected-home').hidden=!visible;
+    renderSubscription(visible?home.serviceSubscription:null);
     if(!visible){
       get('invite').hidden=true;get('email').value='';get('homeowner-name').textContent='';
       get('open-home').removeAttribute('href');get('claim-home-actions').hidden=get('email-handoff').hidden=true;clearClaim();claimIdentity='';emailHome='';emailDirty=false;return;

@@ -277,7 +277,7 @@ func (c *supportConnection) handle(m supportMessage) error {
 			return errSupportDenied
 		}
 	}
-	if (m.Type != "http" && m.Type != "ws-open") || c.jobs[m.ID] != nil || len(c.jobs) >= 64 {
+	if (m.Type != "http" && m.Type != "ws-open" && m.Type != "mcp") || c.jobs[m.ID] != nil || len(c.jobs) >= 64 {
 		return errSupportDenied
 	}
 	ctx, cancel := context.WithCancel(s.ctx)
@@ -301,7 +301,9 @@ func (c *supportConnection) handle(m supportMessage) error {
 		defer c.wg.Done()
 		defer cancel()
 		defer func() { c.mu.Lock(); delete(c.jobs, m.ID); c.mu.Unlock() }()
-		if m.Type == "http" {
+		if m.Type == "mcp" {
+			c.mcp(ctx, m)
+		} else if m.Type == "http" {
 			c.http(ctx, m)
 		} else {
 			c.websocket(ctx, m, j.input)

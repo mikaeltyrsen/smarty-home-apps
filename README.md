@@ -79,3 +79,9 @@ Leave the old companion idle until the combined App is verified. Preparing a new
 ## QR bundle
 
 The QR browser bundle is built from `frontend/qr-code.js` with node-qrcode 1.5.4 and esbuild. QR contents stay in the app; no external QR service is used. Dependency licenses are in `smarty_home/THIRD_PARTY_NOTICES.md`. The legacy custom integration remains in this repository only for existing development installations during migration.
+
+## Installer AI chat (0.7.0)
+
+This app now supplies MCP tools over the existing approved support connection. The installer opens **Chat with Home Assistant** in Smarty Homes after the homeowner opts into AI-assisted support. No extra integration, inbound port or homeowner OpenAI key is required. The app keeps credentials local and stops tool execution when the support lease expires.
+
+The first tool set reads current device states and automation structure, controls selected light/switch/fan/climate/cover/helper services, and enables/disables automations. Every proposed change requires a one-time technician approval in the webchat. Automation editing, arbitrary service calls, locks/alarms and Supervisor operations are not available through these tools. The gateway requires the companion server deployment and its AI feature flag; updating this app alone does not enable AI access.

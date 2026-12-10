@@ -24,11 +24,19 @@
    <dl class="home-facts"><div><dt>Last contact</dt><dd id="last-contact"></dd></div><div><dt>Last health report</dt><dd id="last-report"></dd></div></dl>
    <p id="report-state" class="report-state"></p><p id="cached-status" class="cached-status" hidden>Showing the last confirmed details.</p>
   </section>
+  <section id="service-subscription" class="connection-summary" aria-labelledby="service-subscription-title" hidden>
+   <div class="ownership-heading"><h3 id="service-subscription-title">Service subscription</h3><span id="service-subscription-status" class="status-pill"></span></div>
+   <p id="service-subscription-price" class="service-subscription-price"></p>
+   <p id="service-subscription-warning" class="service-subscription-warning" role="alert" hidden></p>
+   <p id="service-subscription-note" class="muted"></p>
+   <a id="service-subscription-link" class="button" target="_blank" rel="noopener noreferrer">Subscribe ↗</a>
+  </section>
   <a id="open-home" class="button" data-website="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer">Open Smarty Homes ↗</a>
  </section>
 </div>
 <div id="pending-actions" hidden><button id="retry-owner" hidden>Retry setup</button></div>
 <section id="connected" hidden>
+<section class="glass-item support-panel" aria-labelledby="logs-heading"><h3 id="logs-heading">Diagnostic log sharing</h3><p>Allow your installer to read recent warnings and errors without requesting access each time. Making changes still needs your approval.</p><div id="log-settings"></div><p id="log-settings-status" class="muted" role="status"></p><p class="muted">Logs may include device names and integration details. Uncheck to stop sharing and remove the shared snapshot.</p><a id="manage-logs" class="button secondary" target="_blank" rel="noopener noreferrer">Manage log sharing ↗</a></section>
 <section class="glass-item support-panel" aria-labelledby="support-heading">
 <div class="ownership-heading"><h3 id="support-heading">Remote support</h3><span id="support-state" class="status-pill">Off</span></div>
 <p id="support-description" role="status">Claim your home to set up support.</p>

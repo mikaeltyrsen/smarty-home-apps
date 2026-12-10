@@ -75,3 +75,20 @@ Tested with real Core 2026.12.0b3 and a simulated Supervisor proxy. Validate on 
 ### Moving from the development companion
 
 Leave the old companion idle until the combined App is verified. Preparing a new connector in the homeowner portal invalidates old connector credentials and sessions. Enroll the new App using that code, complete an approved session, and check revocation before removing the old integration. Do not copy its credentials into the App or remove an active integration first. New installations only install the Smarty Homes App.
+
+## Installer AI chat (0.7.0)
+
+This app now supplies MCP tools over the existing approved support connection. The installer opens **Chat with Home Assistant** in Smarty Homes after the homeowner opts into AI-assisted support. No extra integration, inbound port or homeowner OpenAI key is required. The app keeps credentials local and stops tool execution when the support lease expires.
+
+The first tool set reads current device states and automation structure, controls selected light/switch/fan/climate/cover/helper services, and enables/disables automations. Every proposed change requires a one-time technician approval in the webchat. Automation editing, arbitrary service calls, locks/alarms and Supervisor operations are not available through these tools. The gateway requires the companion server deployment and its AI feature flag; updating this app alone does not enable AI access.
+
+
+## Diagnostic log sharing (0.9.0)
+
+Under **Diagnostic log sharing** in this app, or **Access → Diagnostic logs** in the homeowner portal, check **Allow [company] to view diagnostic logs**. The two checkboxes update the same per-home, per-company setting. It starts off, stays on until unchecked, and requires no per-session request. The local checkbox requires the active Home Assistant owner account in `authorized_user_ids`; other app users can see the setting but cannot change it. The portal requires the verified owner of the home. A claimed home and active installer relationship are required.
+
+The collector uses the existing Core API permission and the read-only `system_log/list` command. It exports at most 100 current warning/error records with a timestamp, logger name, and bounded message, once a minute after a fresh consent check. It does not upload exception tracebacks, raw responses, auth user lists, or device history. Known credential-bearing messages, URLs, email addresses and long opaque values are redacted locally. Redaction is best effort; device names and integration details may remain. This is the current Home Assistant error buffer, not a complete log archive.
+
+Installers see **Diagnostics & logs** under the home, with severity and text filters. Existing company, membership, assignment, and subscription restrictions apply. Log sharing does not create a remote-support session or permit fixes. Unchecking either checkbox deletes the shared snapshot and blocks subsequent reads/uploads. Removing an installer, changing ownership, disconnecting, or replacing the app resets consent. Only the latest snapshot is stored; reads expire after 24 hours, and the next authenticated settings poll deletes an expired snapshot. If the app is offline, a local checkbox change reports a failure instead of claiming that access was revoked; the homeowner portal can revoke access directly.
+
+Apply migration `0045_home_logs`, then deploy the web and device API changes before updating the app to 0.9.0. No customer consent is enabled by the migration. Validation uses `npm test`, `npm run typecheck`, the app's `go test ./...`, and `ISOLATED_TEST_ADMIN_URL=postgresql://postgres@127.0.0.1:55432/postgres LOGS_TEST_SKIP_VECTOR=true node --import tsx scripts/test-home-logs.mts` (disposable local database only; the flag omits the unused pgvector extension for stock macOS PostgreSQL).
