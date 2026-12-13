@@ -1,3 +1,8 @@
+# 0.10.1
+
+- Show the installer’s address, support email and texting number under the company name. Use **Change installer** to open the home’s Access tab.
+- The address appears when supplied by Smarty Homes. Existing installations keep their pairing and settings.
+
 # 0.10.0
 
 - Show the last connection under the connection status. Find health reports in the home portal.

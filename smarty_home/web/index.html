@@ -21,13 +21,16 @@
   <form id="invite" hidden><label>Homeowner email<input id="email" type="email" required maxlength="254" autocomplete="email"></label><button id="send-invitation">Email claim link</button><p id="invitation-status" role="status" hidden></p></form></details>
   </section>
   <section class="connection-summary" aria-labelledby="installer-heading">
-   <div class="dashboard-row">
-    <div><h3 id="installer-heading">Installer</h3><p id="company"></p><small id="installer-approval" hidden>Awaiting homeowner approval</small></div>
-    <a id="installer-settings" class="button dashboard-action" target="_blank" rel="noopener noreferrer" hidden>Installer settings ↗</a>
-   </div>
-   <div id="installer-contact" hidden>
-    <a id="installer-email" class="button dashboard-action" aria-label="Email installer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email</a>
-    <a id="installer-text" class="button dashboard-action" aria-label="Text installer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.7L3 21l1.8-5A8.5 8.5 0 1 1 20 11.5Z"/></svg>Text</a>
+   <div class="dashboard-row installer-row">
+    <div>
+     <h3 id="installer-heading">Installer</h3>
+     <p id="company"></p>
+     <p id="installer-address"></p>
+     <p id="installer-email"></p>
+     <p id="installer-text"></p>
+     <small id="installer-approval" hidden>Awaiting homeowner approval</small>
+    </div>
+    <a id="installer-settings" class="button dashboard-action" target="_blank" rel="noopener noreferrer" hidden>Change installer ↗</a>
    </div>
   </section>
   <section id="service-subscription" class="connection-summary" aria-labelledby="service-subscription-title" hidden>

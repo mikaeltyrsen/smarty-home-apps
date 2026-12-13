@@ -96,9 +96,9 @@ function renderSupport(data){
   panel.dataset.request=request?.id||'';
   for(const id of actions)show(id,false);
  }
- const contacts=!$('installer-contact').hidden;
- show('support-email',!request&&contacts&&!!$('installer-email').href);
- show('support-text',!request&&contacts&&!!$('installer-text').href);
+ const contacts=!!($('support-email').href||$('support-text').href);
+ show('support-email',!request&&!!$('support-email').href);
+ show('support-text',!request&&!!$('support-text').href);
  if(!request){
   panel.dataset.state='idle';
   write('support-note','');write('support-reason','');

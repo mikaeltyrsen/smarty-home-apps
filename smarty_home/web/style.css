@@ -54,8 +54,10 @@ button:not(.back):not(:disabled):active,.button:active{box-shadow:var(--button-s
 .dashboard-row p:empty{display:none}
 #installer-approval{display:block;margin-top:4px;font-size:12px;color:#62532f}
 .connection-card .dashboard-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border-radius:12px;background:#ffffffb8;color:#20462b;font-size:14px;font-weight:600}
-#installer-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-#installer-contact svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.installer-row{align-items:flex-start}
+.installer-row>div{flex-basis:220px}
+#company{font-weight:600}
+#installer-address{white-space:pre-line}
 @media(max-width:390px){.connection-card .dashboard-action{padding-inline:10px}}
 @media(max-width:369px){.dashboard-row>div{flex-basis:100%}.dashboard-action{flex:1}}
 .status-pill{border-radius:20px;padding:5px 10px;font-size:11px;font-weight:650;line-height:1.4;background:#00000009;color:#5b625d;text-align:center}.status-pill[data-state=online]{background:#b1eea66b;color:#215d26}.invitation-summary{margin:20px 0 0;font-size:13px;font-weight:600;color:#476148}.invitation-summary[data-state=failed],.invitation-summary[data-state=expired]{color:#7c4c1e}.invitation-date{font-size:12px;margin:6px 0 0;line-height:1.6}#invite label{font-size:13px}#invite input{font-size:15px}#invite button{font-size:14px;padding:13px 16px}#invitation-status{font-size:12px}@media(max-width:380px){.ownership-heading{align-items:flex-start}.status-pill{font-size:10px}}

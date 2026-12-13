@@ -34,24 +34,25 @@ function createConnectedHome(get) {
     if(href)link.href=href;
     else link.removeAttribute('href');
   }
-  function renderLinks(home,portalUrl){
+  function renderContacts(home,portalUrl){
     const portal=home?.claimed&&portalUrl;
     setLink('open-home',portal&&portal+'&page=account');
     setLink('installer-settings',portal&&portal+'&page=access');
+    const address=home?.companyName&&home.installerAddress;
     const email=home?.companyName&&home.installerEmail;
     const sms=home?.companyName&&home.installerSms;
     const canEmail=typeof email==='string'&&/^[^\s@,;:?&#%]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email);
     const canText=typeof sms==='string'&&/^\+[1-9]\d{7,14}$/.test(sms);
-    setLink('installer-email',canEmail&&'mailto:'+email);
-    setLink('installer-text',canText&&'sms:'+sms);
+    get('installer-address').textContent=typeof address==='string'?address.trim():'';
+    get('installer-email').textContent=canEmail?email:'';
+    get('installer-text').textContent=canText?'Text '+sms.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'+1 ($1) $2-$3'):'';
     setLink('support-email',canEmail&&'mailto:'+email+'?subject=Home%20Assistant%20support%20request');
     setLink('support-text',canText&&'sms:'+sms);
-    get('installer-contact').hidden=!canEmail&&!canText;
   }
   function render(data) {
     const home=data.home,visible=!!(data.paired&&home?.homeName&&!data.paused);
     get('home-name').hidden=get('connected-home').hidden=!visible;
-    renderLinks(visible?home:null,data.portalUrl);
+    renderContacts(visible?home:null,data.portalUrl);
     renderSubscription(visible?home.serviceSubscription:null);
     if(!visible){
       get('invite').hidden=true;get('email').value='';get('homeowner-name').textContent='';

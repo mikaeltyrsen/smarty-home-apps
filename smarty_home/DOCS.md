@@ -49,9 +49,9 @@ System reports are visible to the homeowner and the currently linked company’s
 
 ## Connected dashboard
 
-The connection card shows the home name and the last confirmed connection time. **My Account** opens your profile in Smarty Homes. **Installer settings** opens the Access tab for this home. Both links require normal portal sign-in and permission checks. The app never supplies a user session.
+The connection card shows the home name and the last confirmed connection time. **My Account** opens your profile in Smarty Homes. **Change installer** opens the Access tab for this home. Both links require normal portal sign-in and permission checks. The app never supplies a user session.
 
-Use **Email** or **Text** to start a message in your device’s mail or messaging app. These buttons appear when the linked installer has a support email or an active texting number. You review and send the message yourself.
+The installer’s business address, support email and active texting number appear under the company name when available.
 
 An unclaimed home can show an invitation as sent, expired, failed, or not yet confirmed. Sent means the email provider accepted it, not that the customer received or opened it. Older invitations without a recorded sending receipt remain unconfirmed. Resending prepares a fresh link and revokes the old one. Only authorized local Home Assistant users can use these controls; the API independently checks the installation and installer relationship.
 
