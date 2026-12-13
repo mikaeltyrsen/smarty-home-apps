@@ -49,20 +49,27 @@ System reports are visible to the homeowner and the currently linked company’s
 
 ## Connected dashboard
 
-After setup, the app shows the home name, whether the homeowner has claimed it, the linked installer, and timestamps for the last confirmed contact and health report. Open Smarty Homes opens that home after normal portal sign-in and permission checks; the app never supplies a user session.
+The connection card shows the home name and the last confirmed connection time. **My Account** opens your profile in Smarty Homes. **Installer settings** opens the Access tab for this home. Both links require normal portal sign-in and permission checks. The app never supplies a user session.
+
+Use **Email** or **Text** to start a message in your device’s mail or messaging app. These buttons appear when the linked installer has a support email or an active texting number. You review and send the message yourself.
 
 An unclaimed home can show an invitation as sent, expired, failed, or not yet confirmed. Sent means the email provider accepted it, not that the customer received or opened it. Older invitations without a recorded sending receipt remain unconfirmed. Resending prepares a fresh link and revokes the old one. Only authorized local Home Assistant users can use these controls; the API independently checks the installation and installer relationship.
 
-Claimed homes replace the email form with the homeowner's name. A connection interruption shows the last confirmed information while the app retries. Health-report failures are shown separately from platform connectivity. Remote support starts disabled. The app does not execute unattended updates.
+Claimed homes replace the email form with the homeowner's name. A connection interruption shows the last confirmed information while the app retries. For health reports, open **System details** under **My home** in the portal. Remote support starts disabled. The app does not execute unattended updates.
 
 
-## Remote support in the same App (0.6.0)
+## Request support (0.10.0)
+
+Use **Request support** to open an email or text to your installer. Sending a message grants no access. For temporary configuration access, follow these steps.
+
 
 1. Update this App. It now requests Core API administrator access; review this permission change before installing the update. No separate integration is needed.
 2. Claim the home in the homeowner portal. In that home, choose **Set up support connection**. A fresh sign-in (or fresh second-factor verification if enabled) is required.
-3. In this App, paste the ten-minute setup code under **Remote support**, then choose **Enable remote support**. The code must belong to this exact home. The code is consumed once.
-4. When a technician requests access, review their identity, reason and time limit in Smarty Homes. The installer can then choose **Open Home Assistant**, without a homeowner password or permanent technician account.
-5. **Turn off remote support** closes local support immediately and removes the connector credential in the cloud. If offline, removal retries automatically and the saved local setting stays off. Monitoring continues. To re-enable, create a new homeowner setup code.
+3. In this App, paste the ten-minute setup code under **Request support → Support settings**, then choose **Enable remote support**. The code must belong to this exact home. The code is consumed once.
+4. After enrollment, open **Access** in the homeowner portal. To let the Home Assistant owner respond in the app, enable the checkbox for support decisions. This requires recent sign-in or second-factor verification. The option starts off and resets when you replace the connector. Only an authorized, active Home Assistant owner can use these controls. You can also review requests in the portal.
+5. Review the technician, company, reason and duration. **Accept** starts the countdown and allows configuration changes. **Decline** rejects the request. AI assistance requires separate portal consent. The installer still needs to open the session. The app shows a connection only when it receives the active session.
+6. **Extend 15 min** adds 15 minutes to the approval, up to 60 minutes total. **Close connection** revokes the approval and stops access while keeping support set up. If the app cannot confirm closure, turn off support locally.
+7. **Turn off remote support** closes local support immediately and removes the connector credential in the cloud. If offline, removal retries automatically and the saved local setting stays off. Monitoring continues. To re-enable, create a new homeowner setup code.
 
 `support_origin` is the HTTPS gateway origin, currently `https://support.smartyhome.zctrl.io`. Production deployments must configure the live value alongside `api_origin` and `website_url`. It is an administrator-controlled setting, never supplied by an installer session.
 

@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 func installationHash(key string) string {
@@ -125,12 +126,89 @@ func (a *agent) enableSupport(code string) error {
 	a.syncSupport()
 	return nil
 }
-func (a *agent) supportStatus() map[string]any {
+func (a *agent) connectorHash() string {
+	s := a.state.Support
+	if s == nil || !s.Enabled || a.state.Disabled || a.state.Pending || a.state.Credential == "" || a.status["claimed"] != true || a.status["homeId"] != s.HomeID || s.AgentHash != installationHash(a.state.Credential) || !tokenPattern.MatchString(s.Credential) {
+		return ""
+	}
+	return installationHash(s.Credential)
+}
+
+func (a *agent) supportStatus(owner bool) map[string]any {
 	enabled := a.state.Support != nil && a.state.Support.Enabled
 	online, active := false, int32(0)
 	if a.support != nil {
 		online = a.support.online.Load()
 		active = a.support.active.Load()
 	}
-	return map[string]any{"available": a.supportToken != "", "enabled": enabled, "online": online, "activeSessions": active, "removalPending": a.state.Support != nil && !enabled}
+	state := map[string]any{"available": a.supportToken != "", "enabled": enabled, "online": online, "activeSessions": active, "removalPending": a.state.Support != nil && !enabled}
+	if !owner || a.status["claimed"] != true || a.client == nil {
+		return state
+	}
+	body := map[string]string{}
+	if key := a.connectorHash(); key != "" {
+		body["connectorHash"] = key
+	}
+	result, _, err := a.api("support/status", body, a.state.Credential)
+	if err != nil {
+		state["unavailable"] = true
+		return state
+	}
+	state["delegated"] = result["delegated"] == true
+	if req, ok := result["request"].(map[string]any); ok {
+		sid, _ := req["sessionId"].(string)
+		delete(req, "sessionId")
+		if a.support != nil && sid != "" {
+			if c := a.support.current.Load(); c != nil {
+				req["connected"] = c.active(sid)
+			}
+		}
+		state["request"] = req
+	}
+	return state
+}
+
+func (a *agent) decideSupport(id, action, deadline string) error {
+	key := a.connectorHash()
+	_, err := time.Parse(time.RFC3339Nano, deadline)
+	if key == "" || !supportID.MatchString(id) || err != nil {
+		return errSupportDenied
+	}
+	switch action {
+	case "approve", "extend":
+		if a.support == nil || !a.support.online.Load() {
+			return errors.New("Wait for support to reconnect before allowing access.")
+		}
+	case "decline", "revoke":
+	default:
+		return errSupportDenied
+	}
+	if action == "extend" {
+		a.support.extending.Store(true)
+		defer a.support.extending.Store(false)
+	}
+	result, _, err := a.api("support/decision", map[string]string{"connectorHash": key, "requestId": id, "action": action, "expiresAt": deadline}, a.state.Credential)
+	if err != nil {
+		if action == "revoke" {
+			return errors.New("Closure not confirmed. Retry or turn off support in Support settings to stop access locally.")
+		}
+		return errors.New("Could not save your decision. Check this request in your homeowner portal.")
+	}
+	if action == "extend" {
+		sid, _ := result["sessionId"].(string)
+		value, _ := result["expiresAt"].(string)
+		expires, err := time.Parse(time.RFC3339Nano, value)
+		if err != nil {
+			return errSupportDenied
+		}
+		if sid != "" {
+			a.support.extension.Store(&supportExtension{session: sid, expires: expires})
+		}
+	}
+	if action == "revoke" {
+		// Drop open streams immediately, keeping enrollment for future requests.
+		a.stopSupport()
+		a.syncSupport()
+	}
+	return nil
 }

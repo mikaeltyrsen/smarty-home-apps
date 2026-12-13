@@ -26,7 +26,7 @@ a:not(.button){color:#000}.footer a{color:#000;font-weight:600;text-decoration:u
 .connection-card[data-state=waiting] .connection-card-heading{display:none}.connection-card[data-state=waiting] .connection-details{margin-top:0}
 @keyframes connection-border-spin{to{--connection-border-angle:360deg}}
 .connection-card-heading{display:flex;align-items:center;gap:12px}.connection-card h2{font-size:19px;margin:0;letter-spacing:-.4px}.connection-card-heading p{font-size:14px;margin:4px 0 0}
-.connected-home-name{margin-top:0;overflow-wrap:anywhere;text-wrap:balance}#connected-home{margin-top:24px;padding-top:20px;border-top:1px solid #00000012}#company{font-size:14px;margin:0}#invite button{width:100%}#invitation-status{font-size:14px;margin:16px 0 0;color:#16752c}
+.connected-home-name{margin-top:0;overflow-wrap:anywhere;text-wrap:balance}#invite button{width:100%}#invitation-status{font-size:14px;margin:16px 0 0;color:#16752c}
 .connection-indicator{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#e0f5df;color:#16752c}.connection-indicator svg{display:none}.connection-indicator:after{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .connection-card[data-state=connected]{background:#f0ffecb3;box-shadow:inset 0 0 0 2px #72de70}.connection-card[data-state=connected] .connection-indicator svg{display:block}.connection-card[data-state=connected] .connection-indicator:after{display:none}
 .connection-card[data-state=expired] .connection-indicator,.connection-card[data-state=offline] .connection-indicator,.connection-card[data-state=cancelled] .connection-indicator{background:#edeef0;color:#797d82}
@@ -42,9 +42,23 @@ button,.button,button.glass-item{transition:box-shadow 280ms cubic-bezier(.2,.8,
 @media(hover:hover) and (pointer:fine){.choice:not(:disabled):hover .choice-icon{transform:scale(1.08)}button:not(.back):not(:disabled):hover,.button:hover{box-shadow:var(--button-shadow-hover)}}
 button:not(.back):not(:disabled):active,.button:active{box-shadow:var(--button-shadow-pressed);transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){button,.button,button.glass-item,.choice-icon,.glass-item{transition:none;transform:none!important}}
-/* Connected dashboard: identity and handoff stay together; health has its own rhythm. */
-.ownership-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.ownership-heading h3{font-size:16px;margin:0;letter-spacing:-.2px}.status-pill{border-radius:20px;padding:5px 10px;font-size:11px;font-weight:650;line-height:1.4;background:#00000009;color:#5b625d;text-align:center}.status-pill[data-state=claimed],.status-pill[data-state=online]{background:#b1eea66b;color:#215d26}.home-facts{margin:18px 0 0;display:grid;gap:14px}.home-facts>div{display:flex;align-items:baseline;gap:20px;justify-content:space-between}.home-facts dt{font-size:13px;color:#616862;flex-shrink:0}.home-facts dd{margin:0;font-size:14px;text-align:right;overflow-wrap:anywhere;font-weight:550}.home-facts small{display:block;font-size:11px;font-weight:400;color:#667062;margin-top:4px}.connection-summary{border-top:1px solid #00000012;margin:24px 0;padding-top:24px}.invitation-summary{margin:20px 0 0;font-size:13px;font-weight:600;color:#476148}.invitation-summary[data-state=failed],.invitation-summary[data-state=expired]{color:#7c4c1e}.invitation-date,.report-state,.cached-status{font-size:12px;margin:6px 0 0;line-height:1.6}.report-state{color:#476148;margin-top:16px}.cached-status{color:#7c4c1e}#open-home{width:100%;margin:0}#invite label{font-size:13px}#invite input{font-size:15px}#invite button{font-size:14px;padding:13px 16px}#invitation-status{font-size:12px}#company{font-size:14px;color:inherit}.home-facts dd,#last-contact,#last-report{font-variant-numeric:tabular-nums}
-@media(max-width:380px){.ownership-heading{align-items:flex-start}.home-facts>div{gap:10px}.status-pill{font-size:10px}.home-facts dt{font-size:12px}.home-facts dd{font-size:13px}}
+/* Connected dashboard */
+#last-connection{font-size:13px;font-variant-numeric:tabular-nums}
+#last-contact{white-space:nowrap}
+.connection-summary{border-top:1px solid #00000015;margin-top:20px;padding-top:20px}
+.ownership-heading,.dashboard-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ownership-heading h3,.dashboard-row h3{font-size:16px;margin:0;letter-spacing:-.2px}
+.dashboard-row{flex-wrap:wrap}
+.dashboard-row>div{flex:1 1 112px;min-width:0;overflow-wrap:anywhere}
+.dashboard-row p{font-size:14px;margin:4px 0 0;color:#465448;line-height:1.4}
+.dashboard-row p:empty{display:none}
+#installer-approval{display:block;margin-top:4px;font-size:12px;color:#62532f}
+.connection-card .dashboard-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border-radius:12px;background:#ffffffb8;color:#20462b;font-size:14px;font-weight:600}
+#installer-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#installer-contact svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:390px){.connection-card .dashboard-action{padding-inline:10px}}
+@media(max-width:369px){.dashboard-row>div{flex-basis:100%}.dashboard-action{flex:1}}
+.status-pill{border-radius:20px;padding:5px 10px;font-size:11px;font-weight:650;line-height:1.4;background:#00000009;color:#5b625d;text-align:center}.status-pill[data-state=online]{background:#b1eea66b;color:#215d26}.invitation-summary{margin:20px 0 0;font-size:13px;font-weight:600;color:#476148}.invitation-summary[data-state=failed],.invitation-summary[data-state=expired]{color:#7c4c1e}.invitation-date{font-size:12px;margin:6px 0 0;line-height:1.6}#invite label{font-size:13px}#invite input{font-size:15px}#invite button{font-size:14px;padding:13px 16px}#invitation-status{font-size:12px}@media(max-width:380px){.ownership-heading{align-items:flex-start}.status-pill{font-size:10px}}
 
 /* Claiming is the primary next step; email is an optional installer handoff. */
 #claim-home-actions{margin-top:24px}#claim-home{width:100%}.claim-account-hint{font-size:13px;line-height:1.6;margin:12px 0 0;overflow-wrap:anywhere}#email-handoff{margin-top:12px}#email-handoff summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#29362c;list-style:none}#email-handoff summary::before{content:"+";font-size:20px;font-weight:400}#email-handoff[open] summary::before{content:"−"}#email-handoff summary:focus-visible{outline:2px solid #06cf30;border-radius:6px}#email-handoff .invitation-summary{margin-top:4px}
@@ -56,3 +70,22 @@ button:not(.back):not(:disabled):active,.button:active{box-shadow:var(--button-s
 .status-pill[data-state="unpaid"]{color:#a32323;background:rgba(190,50,50,.12)}
 
 .log-sharing-choice{display:flex;align-items:center;gap:12px;min-height:44px;text-align:left;margin:16px 0;cursor:pointer}.log-sharing-choice input{width:20px;height:20px;margin:0;flex-shrink:0;accent-color:#08a83b}.log-sharing-choice input:focus-visible{outline:2px solid #08a83b;outline-offset:4px}.log-sharing-choice input:disabled{cursor:not-allowed;opacity:.6}
+
+#support-panel{overflow-wrap:anywhere}
+#support-panel .ownership-heading{flex-wrap:wrap}
+#support-panel .ownership-heading h3{font-size:19px}
+#support-description,#support-reason{font-size:15px;color:#343b36;margin:12px 0}
+#support-reason{padding-left:12px;border-left:3px solid #0002}
+#support-timer{font-size:15px;font-weight:650;color:#175627;background:#cefac9;padding:6px 10px;border-radius:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.support-actions{display:flex;flex-wrap:wrap;gap:10px}
+.support-actions :is(.button,button){flex:1 1 auto;min-height:44px;padding:12px 14px;border-radius:12px;margin:0;font-size:14px;font-weight:600}
+.support-actions .dashboard-action{background:#ffffffb8;color:#20462b}
+#support-panel[data-state=idle] .support-actions{margin-top:16px}
+#support-close,#support-error{color:#a32323}
+#support-error:empty{display:none}
+#support-settings{border-top:1px solid #0001;margin:18px 0 -10px;padding-top:6px;font-size:14px}
+#support-settings summary{cursor:pointer;font-weight:600;line-height:44px}
+#support-settings[open]{padding-bottom:12px}
+#support-settings a{display:block;min-height:44px;font-weight:600}
+#support-settings .muted{margin-bottom:12px}
+#support-disable{margin-top:6px}

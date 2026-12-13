@@ -5,24 +5,30 @@
 <section id="owner-pending" hidden><button class="back" id="cancel-owner">← Cancel</button><h1 class="step-title">Finish in Smarty Homes.</h1><p id="pending-description">Continue in the portal, or scan the QR code with your phone.</p></section>
 <h1 id="home-name" class="step-title connected-home-name" hidden></h1>
 <div id="connection-card" class="connection-card glass-item" data-state="waiting" hidden>
- <div class="connection-card-heading"><span class="connection-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span><div><h2 id="connection-title">Waiting for connection</h2><p id="pending-status" role="status">Finish setup in Smarty Homes.</p></div></div>
+ <div class="connection-card-heading"><span class="connection-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span><div><h2 id="connection-title">Waiting for connection</h2><p id="pending-status" role="status">Finish setup in Smarty Homes.</p><p id="last-connection" hidden>Last connection <span id="last-contact"></span></p></div></div>
  <div id="connection-details" class="connection-details"><div class="connection-qr"><canvas id="connection-qr" width="192" height="192" role="img" aria-label="Scan to continue setup in Smarty Homes"></canvas><p id="qr-fallback" hidden>Use the button below to continue.</p></div><div class="connection-code"><span>Code</span><code id="match-code"></code><p>Match this code in your Smarty portal.</p></div></div>
  <a id="continue-owner" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue in Smarty Homes ↗</a>
  <p id="connection-expiry" class="muted"></p>
  <section id="connected-home" hidden>
-  <div class="ownership-heading"><h3>Your home</h3><span id="claim-state" class="status-pill"></span></div>
-  <dl class="home-facts">
-   <div id="homeowner" hidden><dt>Homeowner</dt><dd id="homeowner-name"></dd></div>
-   <div><dt>Installer</dt><dd><span id="company"></span><small id="installer-approval" hidden>Awaiting homeowner approval</small></dd></div>
-  </dl>
+  <section class="connection-summary" aria-labelledby="account-heading">
+   <div class="dashboard-row">
+    <div><h3 id="account-heading">My Account</h3><p id="homeowner-name"></p></div>
+    <a id="open-home" class="button dashboard-action" data-website="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer" hidden>Open account ↗</a>
+   </div>
   <div id="claim-home-actions" hidden><button id="claim-home">Claim your home ↗</button><a id="continue-claim" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue to claim your home ↗</a><p id="claim-account-hint" class="claim-account-hint"></p></div>
   <details id="email-handoff" hidden><summary>Email a claim link instead</summary>
   <p id="invitation-state" class="invitation-summary" role="status"></p><p id="invitation-date" class="invitation-date" hidden></p>
   <form id="invite" hidden><label>Homeowner email<input id="email" type="email" required maxlength="254" autocomplete="email"></label><button id="send-invitation">Email claim link</button><p id="invitation-status" role="status" hidden></p></form></details>
-  <section class="connection-summary" aria-labelledby="health-heading">
-   <div class="ownership-heading"><h3 id="health-heading">Connection</h3><span id="connection-health" class="status-pill"></span></div>
-   <dl class="home-facts"><div><dt>Last contact</dt><dd id="last-contact"></dd></div><div><dt>Last health report</dt><dd id="last-report"></dd></div></dl>
-   <p id="report-state" class="report-state"></p><p id="cached-status" class="cached-status" hidden>Showing the last confirmed details.</p>
+  </section>
+  <section class="connection-summary" aria-labelledby="installer-heading">
+   <div class="dashboard-row">
+    <div><h3 id="installer-heading">Installer</h3><p id="company"></p><small id="installer-approval" hidden>Awaiting homeowner approval</small></div>
+    <a id="installer-settings" class="button dashboard-action" target="_blank" rel="noopener noreferrer" hidden>Installer settings ↗</a>
+   </div>
+   <div id="installer-contact" hidden>
+    <a id="installer-email" class="button dashboard-action" aria-label="Email installer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Email</a>
+    <a id="installer-text" class="button dashboard-action" aria-label="Text installer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12 7.7L3 21l1.8-5A8.5 8.5 0 1 1 20 11.5Z"/></svg>Text</a>
+   </div>
   </section>
   <section id="service-subscription" class="connection-summary" aria-labelledby="service-subscription-title" hidden>
    <div class="ownership-heading"><h3 id="service-subscription-title">Service subscription</h3><span id="service-subscription-status" class="status-pill"></span></div>
@@ -31,15 +37,32 @@
    <p id="service-subscription-note" class="muted"></p>
    <a id="service-subscription-link" class="button" target="_blank" rel="noopener noreferrer">Subscribe ↗</a>
   </section>
-  <a id="open-home" class="button" data-website="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer">Open Smarty Homes ↗</a>
  </section>
 </div>
 <div id="pending-actions" hidden><button id="retry-owner" hidden>Retry setup</button></div>
 <section id="connected" hidden>
-<section class="glass-item support-panel" aria-labelledby="logs-heading"><h3 id="logs-heading">Diagnostic log sharing</h3><p>Allow your installer to read recent warnings and errors without requesting access each time. Making changes still needs your approval.</p><div id="log-settings"></div><p id="log-settings-status" class="muted" role="status"></p><p class="muted">Logs may include device names and integration details. Uncheck to stop sharing and remove the shared snapshot.</p><a id="manage-logs" class="button secondary" target="_blank" rel="noopener noreferrer">Manage log sharing ↗</a></section>
-<section class="glass-item support-panel" aria-labelledby="support-heading">
-<div class="ownership-heading"><h3 id="support-heading">Remote support</h3><span id="support-state" class="status-pill">Off</span></div>
-<p id="support-description" role="status">Claim your home to set up support.</p>
-<form id="support-setup" hidden><label>Support setup code<input id="support-code" type="text" required minlength="43" maxlength="43" autocomplete="off" spellcheck="false" autocapitalize="none"></label><p class="muted">Create a code in your homeowner portal, then paste it here.</p><button>Enable remote support</button></form>
-<button id="support-disable" class="secondary" hidden>Turn off remote support</button>
-</section><button class="secondary" id="disconnect">Disconnect this app</button><p class="muted">Your home stays in your account. You can sign in again to reconnect it later.</p></section><p class="footer">Learn more at <a href="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer">{{.WebsiteHost}}</a>.</p></main></body></html>
+<section id="support-panel" class="glass-item support-panel" aria-labelledby="support-heading">
+ <div class="ownership-heading"><h3 id="support-heading">Request support</h3><span id="support-timer" role="timer" hidden></span></div>
+ <p id="support-description" role="status"></p>
+ <p id="support-reason" hidden></p>
+ <p id="support-note" class="muted" hidden></p>
+ <div class="support-actions">
+  <a id="support-email" class="button dashboard-action" hidden>Email installer</a>
+  <a id="support-text" class="button dashboard-action" hidden>Text installer</a>
+  <button id="support-accept" hidden>Accept</button>
+  <button id="support-decline" class="secondary" hidden>Decline</button>
+  <button id="support-extend" class="secondary" hidden>Extend 15 min</button>
+  <button id="support-close" class="secondary" hidden>Close connection</button>
+  <a id="support-review" class="button dashboard-action" target="_blank" rel="noopener noreferrer" hidden>Review in portal ↗</a>
+ </div>
+ <p id="support-error" role="alert"></p>
+ <details id="support-settings" hidden>
+  <summary>Support settings</summary>
+  <p id="support-settings-note" class="muted"></p>
+  <a id="support-portal" target="_blank" rel="noopener noreferrer">Open access settings ↗</a>
+  <form id="support-setup" hidden><label>Support setup code<input id="support-code" type="text" required minlength="43" maxlength="43" autocomplete="off" spellcheck="false" autocapitalize="none"></label><button>Enable remote support</button></form>
+  <button id="support-disable" class="secondary" hidden>Turn off remote support</button>
+ </details>
+</section>
+<section class="glass-item support-panel" aria-labelledby="logs-heading"><h3 id="logs-heading">Diagnostic log sharing</h3><p>Allow your installer to read recent warnings and errors without requesting access each time. Making changes still needs your approval.</p><div id="log-settings"></div><p id="log-settings-status" class="muted" role="status"></p><a id="manage-logs" class="button secondary" target="_blank" rel="noopener noreferrer">Manage log sharing ↗</a></section>
+<button class="secondary" id="disconnect">Disconnect this app</button><p class="muted">Your home stays in your account. You can sign in again to reconnect it later.</p></section><p class="footer">Learn more at <a href="{{.WebsiteURL}}" target="_blank" rel="noopener noreferrer">{{.WebsiteHost}}</a>.</p></main></body></html>

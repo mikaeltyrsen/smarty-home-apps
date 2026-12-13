@@ -87,7 +87,7 @@ func (c *monitorCollector) isHomeOwner(user string) bool {
 	return false
 }
 
-func (a *agent) logSettings(user string) map[string]any {
+func (a *agent) logSettings(owner bool) map[string]any {
 	result := map[string]any{"settings": []any{}, "canManage": false, "available": false}
 	if a.state.Disabled || a.state.Pending || a.state.Credential == "" || a.client == nil {
 		return result
@@ -98,7 +98,7 @@ func (a *agent) logSettings(user string) map[string]any {
 	}
 	result["available"] = true
 	result["settings"] = settings["settings"]
-	result["canManage"] = a.monitor != nil && a.monitor.isHomeOwner(user)
+	result["canManage"] = owner
 	return result
 }
 

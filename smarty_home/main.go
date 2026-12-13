@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "0.9.0"
+const version = "0.10.0"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -266,12 +266,13 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if r.Method == "GET" && r.URL.Path == "/status" {
+		owner := !a.state.Disabled && !a.state.Pending && a.state.Credential != "" && a.monitor != nil && a.monitor.isHomeOwner(user)
 		reply(w, 200, map[string]any{"paired": a.state.Credential != "" && !a.state.Pending, "pending": a.state.Pending, "setupUrl": a.state.SetupURL, "setupKind": a.state.SetupKind, "setupExpiresAt": a.state.SetupExpiresAt, "setupCode": func() string {
 			if a.state.Pending && !a.state.Disabled && len(a.state.SetupToken) >= 8 {
 				return a.state.SetupToken[:8]
 			}
 			return ""
-		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "support": a.supportStatus(), "logs": a.logSettings(user), "csrf": a.csrf})
+		}(), "paused": a.state.Disabled, "online": a.online, "home": a.status, "reportFailed": a.reportFailed, "portalUrl": a.portalURL(), "support": a.supportStatus(owner), "logs": a.logSettings(owner), "csrf": a.csrf})
 		return
 	}
 	if r.Method != "POST" {
@@ -283,6 +284,9 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
+		RequestID string `json:"requestId"`
+		Action    string `json:"action"`
+		ExpiresAt string `json:"expiresAt"`
 		SetupCode string `json:"setupCode"`
 		Email     string `json:"email"`
 		CompanyID string `json:"companyId"`
@@ -310,6 +314,16 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		a.lastLogs = time.Time{}
 		reply(w, 200, map[string]string{"message": "Log sharing saved."})
+	case "/support/decision":
+		if a.monitor == nil || !a.monitor.isHomeOwner(user) {
+			reply(w, 403, map[string]string{"error": "Sign in as the Home Assistant owner to respond."})
+			return
+		}
+		if err := a.decideSupport(body.RequestID, body.Action, body.ExpiresAt); err != nil {
+			reply(w, 409, map[string]string{"error": err.Error()})
+			return
+		}
+		reply(w, 200, map[string]bool{"saved": true})
 	case "/support-enable":
 		if err := a.enableSupport(body.SetupCode); err != nil {
 			reply(w, 409, map[string]string{"error": err.Error()})

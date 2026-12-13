@@ -30,17 +30,12 @@ async function refresh(){try{
   if(focusedCompany===item.companyId)checkbox.focus();
  }
  }
- $('log-settings-status').textContent=!logs.available?'Log settings unavailable. Check your connection.':!settings.length?'Claim your home and connect an installer to enable sharing.':!logs.canManage?'Sign in as the Home Assistant owner to change this checkbox, or use the homeowner portal.':'Changes are also reflected in your homeowner portal.';
+ $('log-settings-status').textContent=!logs.available?'Log settings unavailable. Check your connection.':!settings.length?'Claim your home and connect an installer to enable sharing.':!logs.canManage?'Sign in as the Home Assistant owner to change this checkbox, or use the homeowner portal.':'';
  $('manage-logs').hidden=!data.home?.claimed||!data.portalUrl;
  if(data.portalUrl)$('manage-logs').href=data.portalUrl;else $('manage-logs').removeAttribute('href');
- const support=data.support||{},claimed=data.home?.claimed,active=support.activeSessions>0;
- $('support-state').textContent=active?'In progress':support.enabled?(support.online?'Ready':'Reconnecting'):'Off';
- $('support-state').dataset.state=active||support.online?'online':'pending';
- $('support-description').textContent=support.removalPending?'Support is off locally. Waiting to confirm removal in the portal.':!claimed?'Claim your home before enabling remote support.':active?'An approved support session is open. Turn off remote support to close access now.':support.enabled?'Each session needs your approval in Smarty Homes. Access closes automatically when the session ends.':'Enable support here, then approve each technician’s access in Smarty Homes.';
- $('support-setup').hidden=!claimed||!support.available||support.enabled||support.removalPending;
- $('support-disable').hidden=!support.enabled;
-}catch(e){$('status').hidden=true;$('error').textContent=e.message;if(lastConnection)connectionCard.render({...lastConnection,online:false},lastConnection.setupUrl?authUrl(lastConnection.setupUrl):'');connectedHome.offline();$('log-settings').replaceChildren();logSettingsSignature='';$('log-settings-status').textContent='Log settings unavailable. Check your connection.';}}
-async function send(path,body){if(busy)return;busy=true;document.querySelectorAll('button, .log-sharing-choice input').forEach(b=>b.disabled=true);$('error').textContent='';try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),data=await r.json();await refresh();if(!r.ok)throw Error(data.error);$('status').textContent=data.message||'Saved.';if(path==='disconnect'){role('choose');}return data;}catch(e){$('error').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);document.querySelectorAll('.log-sharing-choice input').forEach(input=>input.disabled=!lastConnection?.logs?.canManage||!lastConnection?.logs?.available);}}
+ renderSupport(data);
+}catch(e){renderSupport({...lastConnection,support:{...lastConnection?.support,unavailable:true,request:null}});$('status').hidden=true;$('error').textContent=e.message;if(lastConnection)connectionCard.render({...lastConnection,online:false},lastConnection.setupUrl?authUrl(lastConnection.setupUrl):'');$('log-settings').replaceChildren();logSettingsSignature='';$('log-settings-status').textContent='Log settings unavailable. Check your connection.';}}
+async function send(path,body){if(busy)return;busy=true;document.querySelectorAll('button, .log-sharing-choice input').forEach(b=>b.disabled=true);$('error').textContent='';try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(body)}),data=await r.json();await refresh();if(!r.ok)throw Error(data.error);$('status').textContent=data.message||'Saved.';if(path==='disconnect'){role('choose');}return data;}catch(e){$(path==='support/decision'?'support-error':'error').textContent=e.message;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);document.querySelectorAll('.log-sharing-choice input').forEach(input=>input.disabled=!lastConnection?.logs?.canManage||!lastConnection?.logs?.available);}}
 async function startSetup(kind,intent,openTab=true){
  if(busy)return;ownerIntent=intent;setupKind=kind;
  // Open during the click so browsers permit the handoff; QR-only setup stays in this tab.
@@ -68,7 +63,89 @@ $('claim-home').onclick=async()=>{
 };
 $('invite').addEventListener('submit',async e=>{e.preventDefault();$('invitation-status').hidden=true;const result=await send('invitation',{email:$('email').value.trim()});if(result){connectedHome.invited();await refresh();$('invitation-status').textContent=result.message||'Invitation sent.';$('invitation-status').hidden=false;}});
 $('disconnect').addEventListener('click',()=>{if(confirm('Disconnect Smarty Homes from this installation? Your home record and local Home Assistant will keep working.'))send('disconnect',{});});
-refresh();setInterval(()=>{if(!busy)refresh();},5000);
+let supportTick,refreshing=false;
+async function poll(){
+ if(busy||refreshing)return;
+ refreshing=true;
+ try{await refresh();}finally{refreshing=false;}
+}
+poll();setInterval(poll,5000);
+window.addEventListener?.('focus',poll);
 
 $('support-setup').addEventListener('submit',async e=>{e.preventDefault();const result=await send('support-enable',{setupCode:$('support-code').value.trim()});if(result)$('support-code').value='';});
 $('support-disable').onclick=()=>send('support-disable',{});
+
+function renderSupport(data){
+ if(supportTick!==undefined){clearInterval(supportTick);supportTick=undefined;}
+ const support=data.support||{},home=data.home||{},request=support.request;
+ const portal=home.claimed&&data.portalUrl?data.portalUrl+'&page=access':'';
+ const panel=$('support-panel');
+ const show=(id,visible)=>{$(id).hidden=!visible;};
+ const write=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text;show(id,!!text);};
+ const link=(id,href)=>{show(id,!!href);if(href)$(id).href=href;else $(id).removeAttribute('href');};
+ show('support-settings',home.claimed);
+ show('support-setup',home.claimed&&support.available&&!support.enabled&&!support.removalPending);
+ show('support-disable',support.enabled);
+ link('support-portal',portal);
+ write('support-settings-note',support.removalPending?'Removal pending. Support is off locally.':
+  !support.enabled?'To allow temporary access, create a setup code in the portal’s Access tab.':
+  !support.online?'Reconnecting to the support service.':support.delegated?'You can respond to requests here.':'To respond here, allow decisions in Home Assistant from the portal’s Access tab.');
+ const actions=['support-accept','support-decline','support-close','support-extend','support-timer','support-review'];
+ if(panel.dataset.request!==(request?.id||'')){
+  $('support-error').textContent='';
+  panel.dataset.request=request?.id||'';
+  for(const id of actions)show(id,false);
+ }
+ const contacts=!$('installer-contact').hidden;
+ show('support-email',!request&&contacts&&!!$('installer-email').href);
+ show('support-text',!request&&contacts&&!!$('installer-text').href);
+ if(!request){
+  panel.dataset.state='idle';
+  write('support-note','');write('support-reason','');
+  for(const id of actions)show(id,false);
+  write('support-heading','Request support');
+  write('support-description',support.unavailable?'Support status unavailable. Check your connection.':
+   support.activeSessions?'Support is active. Sign in as the Home Assistant owner to manage access.':
+   contacts?'':!home.companyName?'Connect an installer to request support.':'Your installer hasn’t added a support email or texting number.');
+  link('support-review',(support.activeSessions||support.unavailable)&&portal);
+  return;
+ }
+ const pending=request.status==='pending',name=request.technicianName+' from '+request.companyName;
+ const deadline=Date.parse(request.expiresAt);
+ const manage=support.enabled&&support.delegated;
+ const review=portal?$('open-home').dataset.website+'/home-access?home='+encodeURIComponent(home.homeId)+'&request='+encodeURIComponent(request.id):'';
+ panel.dataset.state=pending?'pending':request.connected?'connected':'approved';
+ write('support-heading',pending?'Access request':request.connected?'Connected to '+request.companyName:'Access approved');
+ write('support-description',pending?name+' is requesting '+request.minutes+' minutes of access.':
+  request.connected?request.technicianName+' is connected.':!support.online?'Waiting for the support connection.':'Waiting for '+name+' to connect.');
+ write('support-reason',pending?request.reason:'');
+ write('support-note',pending&&manage&&support.online?'Accepting lets the technician change your Home Assistant settings. Changes can last beyond this session.':
+  pending&&!support.enabled?'Set up remote support in Support settings before connecting.':
+  pending&&!manage?'Review in the portal or allow in-app decisions in the portal’s Access tab.':
+  pending&&!support.online?'Waiting for support to reconnect.':request.aiConsent?'This approval includes AI-assisted support.':'');
+ show('support-accept',pending&&manage&&support.online);
+ show('support-decline',pending&&manage);
+ show('support-close',!pending&&support.enabled);
+ show('support-extend',!pending&&manage&&support.online&&request.canExtend);
+ link('support-review',(!manage||(pending&&!support.online))&&review);
+ show('support-timer',!pending);
+ function tick(){
+  const remaining=Math.ceil((deadline-Date.now())/1000);
+  if(!Number.isFinite(remaining)||remaining<=0){
+   clearInterval(supportTick);supportTick=undefined;
+   for(const id of actions)show(id,false);
+   write('support-heading',pending?'Request expired':'Access ended');
+   write('support-description','');write('support-note','');write('support-reason','');
+   return;
+  }
+  if(!pending)write('support-timer',Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+' left');
+ }
+ supportTick=setInterval(tick,1000);tick();
+ for(const [id,action] of [['accept','approve'],['decline','decline'],['extend','extend'],['close','revoke']]){
+  $('support-'+id).onclick=async()=>{
+   if(busy||panel.dataset.request!==request.id||!Number.isFinite(deadline)||Date.now()>=deadline)return;
+   $('support-error').textContent='';
+   await send('support/decision',{requestId:request.id,action,expiresAt:request.expiresAt});
+  };
+ }
+}

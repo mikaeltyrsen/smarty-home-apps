@@ -1,3 +1,11 @@
+# 0.10.0
+
+- Show the last connection under the connection status. Find health reports in the home portal.
+- Open account and installer settings directly. Email or text the installer when those options are available.
+- Request support by email or text. See who is requesting access and track approved time and live connections.
+- Homeowners can enable decisions on the portal’s Access tab. The Home Assistant owner can then accept, decline, or extend access by 15 minutes up to one hour total. Closing an approval keeps support set up.
+- Apply migrations `0046_installer_contact` and `0047_support_decisions` and deploy the portal and device API before updating the app.
+
 # 0.9.0
 
 - Add synchronized diagnostic-log sharing checkboxes in the Home Assistant app and homeowner portal. Sharing is off by default and grants ongoing read-only access to the connected company’s authorized team.

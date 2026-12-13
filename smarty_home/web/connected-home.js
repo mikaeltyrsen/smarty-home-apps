@@ -28,31 +28,39 @@ function createConnectedHome(get) {
     const date=new Date(value||'');
     return Number.isFinite(date.getTime())?date.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not yet';
   };
+  function setLink(id,href){
+    const link=get(id);
+    link.hidden=!href;
+    if(href)link.href=href;
+    else link.removeAttribute('href');
+  }
+  function renderLinks(home,portalUrl){
+    const portal=home?.claimed&&portalUrl;
+    setLink('open-home',portal&&portal+'&page=account');
+    setLink('installer-settings',portal&&portal+'&page=access');
+    const email=home?.companyName&&home.installerEmail;
+    const sms=home?.companyName&&home.installerSms;
+    const canEmail=typeof email==='string'&&/^[^\s@,;:?&#%]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email);
+    const canText=typeof sms==='string'&&/^\+[1-9]\d{7,14}$/.test(sms);
+    setLink('installer-email',canEmail&&'mailto:'+email);
+    setLink('installer-text',canText&&'sms:'+sms);
+    setLink('support-email',canEmail&&'mailto:'+email+'?subject=Home%20Assistant%20support%20request');
+    setLink('support-text',canText&&'sms:'+sms);
+    get('installer-contact').hidden=!canEmail&&!canText;
+  }
   function render(data) {
     const home=data.home,visible=!!(data.paired&&home?.homeName&&!data.paused);
     get('home-name').hidden=get('connected-home').hidden=!visible;
+    renderLinks(visible?home:null,data.portalUrl);
     renderSubscription(visible?home.serviceSubscription:null);
     if(!visible){
       get('invite').hidden=true;get('email').value='';get('homeowner-name').textContent='';
-      get('open-home').removeAttribute('href');get('claim-home-actions').hidden=get('email-handoff').hidden=true;clearClaim();claimIdentity='';emailHome='';emailDirty=false;return;
+      get('claim-home-actions').hidden=get('email-handoff').hidden=true;clearClaim();claimIdentity='';emailHome='';emailDirty=false;return;
     }
-    const fresh=data.online&&Date.now()-Date.parse(home.lastSeenAt||'')<90000;
     get('home-name').textContent=home.homeName;
-    get('claim-state').textContent=home.claimed?'Claimed':'Awaiting homeowner';
-    get('claim-state').dataset.state=home.claimed?'claimed':'pending';
-    get('homeowner').hidden=!home.claimed;
-    get('homeowner-name').textContent=home.claimed?(home.ownerName||'Homeowner'):'';
+    get('homeowner-name').textContent=home.claimed?(home.ownerName||'Homeowner'):home.canInvite?'':'Awaiting homeowner';
     get('company').textContent=home.companyName||'No installer linked';
     get('installer-approval').hidden=!home.companyName||home.installerStatus!=='pending';
-    get('connection-health').textContent=fresh?'Online':'Reconnecting';
-    get('connection-health').dataset.state=fresh?'online':'offline';
-    get('last-contact').textContent=stamp(home.lastSeenAt);
-    get('last-report').textContent=stamp(home.lastReportAt);
-    const reportFresh=Date.now()-Date.parse(home.lastReportAt||'')<180000;
-    get('report-state').textContent=data.reportFailed?'Report pending · retrying':!home.lastReportAt?'Waiting for first report':reportFresh&&fresh?'Health reports up to date':'Waiting for a fresh report';
-    get('cached-status').hidden=!!fresh;
-    get('open-home').href=data.portalUrl||get('open-home').dataset.website;
-    get('open-home').hidden=!home.claimed;
     const canClaim=!home.claimed&&home.canInvite;
     get('claim-home-actions').hidden=get('email-handoff').hidden=!canClaim;
     const identity=home.homeId+':'+home.email;
@@ -72,8 +80,5 @@ function createConnectedHome(get) {
     get('invitation-date').textContent=state==='sent'?'Sent '+stamp(invitation.sentAt)+' · expires '+stamp(invitation.expiresAt):'';
     get('send-invitation').textContent=state==='sent'?'Resend claim link':'Email claim link';
   }
-  return {render,claimReady(link,expiresAt){claimExpires=Date.parse(expiresAt);get('continue-claim').href=link;get('continue-claim').hidden=false;get('claim-home').hidden=true;},invited(){emailDirty=false;clearClaim();},offline(){
-    get('connection-health').textContent='Connection unavailable';get('connection-health').dataset.state='offline';
-    get('cached-status').hidden=false;get('report-state').textContent='Waiting for a fresh report';
-  }};
+  return {render,claimReady(link,expiresAt){claimExpires=Date.parse(expiresAt);get('continue-claim').href=link;get('continue-claim').hidden=false;get('claim-home').hidden=true;},invited(){emailDirty=false;clearClaim();}};
 }

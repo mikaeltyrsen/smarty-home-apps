@@ -51,7 +51,15 @@ type supportMessage struct {
 	Data    string            `json:"data"`
 }
 
+type supportExtension struct {
+	session string
+	expires time.Time
+}
+
 type supportBridge struct {
+	current                                atomic.Pointer[supportConnection]
+	extension                              atomic.Pointer[supportExtension]
+	extending                              atomic.Bool
 	origin, homeID, credential, localToken string
 	apiBase, frontendBase, websocketURL    string
 	cloudClient, localClient               *http.Client
@@ -118,6 +126,8 @@ func (b *supportBridge) serveConnection(parent context.Context, peer *websocket.
 	c := &supportConnection{b: b, peer: peer, ctx: ctx, cancel: cancel, sessions: map[string]*supportLease{}, ended: map[string]bool{}, jobs: map[string]*supportJob{}}
 	peer.SetReadLimit(6 * 1024 * 1024)
 	stop := context.AfterFunc(ctx, func() { peer.CloseNow() })
+	b.current.Store(c)
+	defer b.current.Store(nil)
 	b.online.Store(true)
 	defer func() {
 		cancel()
@@ -223,8 +233,22 @@ func (c *supportConnection) handle(m supportMessage) error {
 		if c.ended[m.ID] {
 			return errSupportDenied
 		}
-		if s != nil && (s.name != m.Name || !s.expires.Equal(expires)) {
+		if s != nil && s.name != m.Name {
 			return errSupportDenied
+		}
+		// A gateway renewal cannot extend consent. Require the matching
+		// receipt from the separate, owner-initiated decision request.
+		if s != nil && !s.expires.Equal(expires) {
+			approval := c.b.extension.Load()
+			if approval == nil || approval.session != m.ID || !approval.expires.Equal(expires) || !expires.After(s.expires) {
+				// A renewal can arrive while the approval response is in flight.
+				// Keep the previous deadline, including its short lease limit.
+				if c.b.extending.Load() {
+					return nil
+				}
+				return errSupportDenied
+			}
+			s.expires = expires
 		}
 		if s == nil {
 			if len(c.sessions) >= 2 {

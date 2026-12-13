@@ -79,6 +79,18 @@ func TestSupportLeaseScopeExpiryAndReplay(t *testing.T) {
 	if c.handle(changed) == nil {
 		t.Fatal("consent extended")
 	}
+	c.b.extension.Store(&supportExtension{session: testUUID(), expires: time.Now().Add(2 * time.Minute)})
+	if c.handle(changed) == nil {
+		t.Fatal("wrong receipt allowed")
+	}
+	expires, _ := time.Parse(time.RFC3339Nano, changed.Expires)
+	c.b.extension.Store(&supportExtension{session: m.ID, expires: expires})
+	if c.handle(changed) != nil || !c.sessions[m.ID].expires.Equal(expires) {
+		t.Fatal("owner-approved extension denied")
+	}
+	if c.handle(m) == nil {
+		t.Fatal("old lease replayed after extension")
+	}
 	leaseCtx := c.sessions[m.ID].ctx
 	if c.handle(supportMessage{Type: "end", Session: m.ID}) != nil || leaseCtx.Err() == nil {
 		t.Fatal("end did not cancel local work")
