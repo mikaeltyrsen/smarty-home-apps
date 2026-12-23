@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const version = "0.10.1"
+const version = "0.10.2"
 const defaultWebsiteURL = "https://smartyhome.zctrl.io"
 
 //go:embed web/*
@@ -230,7 +230,7 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 			authorized = true
 		}
 	}
-	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/qr-code.js" || r.URL.Path == "/connection-card.js" || r.URL.Path == "/connected-home.js" || r.URL.Path == "/style.css") {
+	if r.Method == "GET" && (r.URL.Path == "/" || r.URL.Path == "/apps.js" || r.URL.Path == "/app.js" || r.URL.Path == "/step-transition.js" || r.URL.Path == "/qr-code.js" || r.URL.Path == "/connection-card.js" || r.URL.Path == "/connected-home.js" || r.URL.Path == "/style.css") {
 		if r.URL.Path == "/" {
 			websiteURL, websiteHost, err := websiteLink(a.options.WebsiteURL)
 			if err != nil {
@@ -261,6 +261,18 @@ func (a *agent) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if !authorized {
 		reply(w, 403, map[string]any{"error": "A Home Assistant administrator must add your user ID to this app’s authorized_user_ids setting.", "userId": user})
+		return
+	}
+	if r.Method == "GET" && r.URL.Path == "/apps" {
+		a.mu.Lock()
+		paired := !a.state.Disabled && !a.state.Pending && a.state.Credential != ""
+		monitor := a.monitor
+		a.mu.Unlock()
+		if !paired {
+			reply(w, 403, map[string]any{"error": "Connect this home first."})
+			return
+		}
+		reply(w, 200, monitor.localApps(r.Context()))
 		return
 	}
 	a.mu.Lock()
@@ -526,6 +538,11 @@ func main() {
 		for {
 			a.heartbeat()
 			time.Sleep(30 * time.Second)
+		}
+	}()
+	go func() {
+		if err := a.serveDash(); err != nil {
+			log.Print("Dash pairing listener unavailable")
 		}
 	}()
 	log.Print("Smarty Homes app started. Remote support requires homeowner enrollment and session approval.")

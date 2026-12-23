@@ -1,3 +1,9 @@
+# 0.10.2
+
+- Relay local Smarty Dash panel requests to the Smarty Homes portal for account approval.
+
+- Find Smarty Scenes and Smarty Dash under My Smarty Apps on the connected home screen. Check local status, open Scenes or the Dash app page and follow setup instructions. No new permissions are required by Smarty Homes.
+
 # 0.10.1
 
 - Show the installer’s address, support email and texting number under the company name. Use **Change installer** to open the home’s Access tab.

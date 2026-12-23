@@ -91,3 +91,24 @@ button:not(.back):not(:disabled):active,.button:active{box-shadow:var(--button-s
 #support-settings a{display:block;min-height:44px;font-weight:600}
 #support-settings .muted{margin-bottom:12px}
 #support-disable{margin-top:6px}
+
+.smarty-apps{padding:20px 24px;margin-bottom:24px;border-radius:24px;container-type:inline-size;overflow-wrap:anywhere}
+.apps-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.apps-heading h2{font-size:20px;letter-spacing:-.5px;margin:0}
+#apps-refresh{background:none;box-shadow:none;padding:0 3px;color:#245635;font-size:14px;min-height:44px}
+.smarty-apps article{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid #0002;padding:20px 0}
+.smarty-apps article:last-child{padding-bottom:4px}
+.smarty-apps svg{width:44px;height:44px;padding:10px;align-self:start;border-radius:14px;background:linear-gradient(145deg,#caff91,#43eb69);stroke:#113422;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;box-shadow:inset 0 1px 2px white,0 4px 9px #194d2414}
+.smarty-apps h3{margin:0;font-size:17px}
+.smarty-apps p,.smarty-apps ol{font-size:14px;line-height:1.5;color:#42514a;margin:5px 0}
+.smarty-apps small{font-size:13px;font-weight:600;color:#48584f}
+.smarty-apps small[data-ready=true]{color:#146331}
+.smarty-apps small[data-ready=true]:before{content:"";display:inline-block;background:#17a541;border-radius:50%;width:8px;height:8px;margin-right:6px}
+.smarty-apps .button{background:#ffffffb8;color:#20462b;font-size:15px;padding:12px 16px;margin:0;min-height:44px;border-radius:12px}
+.smarty-apps details{grid-column:1/-1;font-size:15px}
+.smarty-apps summary{cursor:pointer;color:#20462b;font-weight:650;padding:12px 0}
+.smarty-apps ol{padding-left:20px}
+.smarty-apps li{margin-top:10px}
+.smarty-apps code{display:block;white-space:normal;overflow-wrap:anywhere;user-select:all;font-size:13px;letter-spacing:0;padding:10px;margin:8px 0}
+@container (max-width:360px){.smarty-apps article{grid-template-columns:44px minmax(0,1fr)}.smarty-apps .button{grid-column:1/-1;text-align:center}}
+@media(max-width:480px){.smarty-apps{padding:14px 16px}}

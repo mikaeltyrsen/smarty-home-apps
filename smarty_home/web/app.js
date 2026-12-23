@@ -2,12 +2,13 @@ const $=id=>document.getElementById(id);let csrf='',busy=false,mode='choose',pen
 const roleSteps=createStepTransition($('setup'),{choose:$('choose-role'),installer:$('installer-setup'),owner:$('owner-setup')},'choose');
 const connectionCard=createConnectionCard($);
 const connectedHome=createConnectedHome($);
+const updateApps=createSmartyApps($);
 let lastConnection=null,logSettingsSignature="";
 function authUrl(link){const destination=new URL(link);const next=destination.pathname+destination.search;destination.pathname='/sign-in';destination.search=new URLSearchParams({mode:setupKind==='installer'?'signin':ownerIntent,next}).toString();return destination.href;}
 function role(value){const previous=mode;mode=value;roleSteps.show(value,{back:value==='choose',focus:value==='choose'&&previous!=='choose'?$(`choose-${previous}`):undefined});$('error').textContent='';}
 async function refresh(){try{
  const r=await fetch('status',{cache:'no-store'}),data=await r.json();
- if(!r.ok){lastConnection=null;$('setup').hidden=true;$('owner-pending').hidden=true;$('pending-actions').hidden=true;$('connection-card').hidden=true;$('connected').hidden=true;$('home-name').hidden=true;$('connected-home').hidden=true;$('authorize').hidden=true;connectedHome.render({});if(r.status===403){$('authorize').hidden=false;$('user-id').textContent=data.userId||'Sign in to Home Assistant again.';}throw Error(data.error)}
+ if(!r.ok){updateApps(false);lastConnection=null;$('setup').hidden=true;$('owner-pending').hidden=true;$('pending-actions').hidden=true;$('connection-card').hidden=true;$('connected').hidden=true;$('home-name').hidden=true;$('connected-home').hidden=true;$('authorize').hidden=true;connectedHome.render({});if(r.status===403){$('authorize').hidden=false;$('user-id').textContent=data.userId||'Sign in to Home Assistant again.';}throw Error(data.error)}
  lastConnection=data;
  csrf=data.csrf;pending=data.pending;setupKind=data.setupKind||setupKind;
  $('status').hidden=!data.paused;$('authorize').hidden=true;$('setup').hidden=data.paired||pending||data.paused;$('owner-pending').hidden=!pending;$('pending-actions').hidden=!pending;$('connected').hidden=!data.paired||data.paused;
@@ -15,6 +16,7 @@ async function refresh(){try{
  connectionCard.render(data,data.setupUrl?authUrl(data.setupUrl):'');
  if(pending){$('pending-description').textContent=setupKind==='installer'?'Choose your company, customer and home in the portal, or scan to continue on your phone.':'Continue in the portal, or scan to sign in and authorize your home on your phone.';$('retry-owner').hidden=!!data.setupUrl||data.paused;}
  connectedHome.render(data);
+ updateApps(!$("connected").hidden);
  const logs=data.logs||{},logContainer=$('log-settings');
  const settings=Array.isArray(logs.settings)?logs.settings:[];
  const signature=JSON.stringify([settings,logs.canManage,logs.available]);

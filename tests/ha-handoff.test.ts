@@ -21,7 +21,7 @@ test('HA account buttons open sign-in/signup directly, with a popup-blocked fall
     return{ok:true,json:async()=>({csrf:'fixture',pending,paused:false,setupUrl,paired:button==='claim-home',home:button==='claim-home'?{homeId:'fixture',homeName:'Cedar House',claimed:false,canInvite:true,email:'owner@example.test'}:{state:'pending'}})};
    },
   });
-  vm.runInContext(transitions,context);vm.runInContext(card,context);vm.runInContext(readFileSync(new URL('../smarty_home/web/connected-home.js',import.meta.url),'utf8'),context);vm.runInContext(source,context);await new Promise(r=>setImmediate(r));
+  vm.runInContext(transitions,context);vm.runInContext(card,context);vm.runInContext(readFileSync(new URL('../smarty_home/web/connected-home.js',import.meta.url),'utf8'),context);vm.runInContext(readFileSync(new URL('../smarty_home/web/apps.js',import.meta.url),'utf8'),context);vm.runInContext(source,context);await new Promise(r=>setImmediate(r));
   await node(button).onclick();await new Promise(r=>setImmediate(r));
   assert.deepEqual(events,button==='choose-installer'?['activate']:['open','activate'],'The tab must open during the click, before async activation');
   const target=new URL(blocked?node(button==='claim-home'?'continue-claim':'continue-owner').href:navigated);

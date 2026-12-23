@@ -1,8 +1,8 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
-	"io"
 	"math"
 	"net/http"
 	"regexp"
@@ -77,28 +77,11 @@ func (c *monitorCollector) info(path string) (supervisorInfo, bool) {
 	if c.token == "" {
 		return empty, false
 	}
-	req, err := http.NewRequest(http.MethodGet, c.origin+path, nil)
-	if err != nil {
-		return empty, false
-	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
-	response, err := c.client.Do(req)
-	if err != nil {
-		return empty, false
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return empty, false
-	}
-	body, err := io.ReadAll(io.LimitReader(response.Body, 524289))
-	if err != nil || len(body) > 524288 {
-		return empty, false
-	}
 	var envelope struct {
 		Result string          `json:"result"`
 		Data   *supervisorInfo `json:"data"`
 	}
-	if json.Unmarshal(body, &envelope) != nil || envelope.Result != "ok" || envelope.Data == nil {
+	if !c.readLocal(context.Background(), path, &envelope) || envelope.Result != "ok" || envelope.Data == nil {
 		return empty, false
 	}
 	return *envelope.Data, true
