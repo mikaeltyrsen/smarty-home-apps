@@ -16,6 +16,12 @@ async function refresh(){try{
  connectionCard.render(data,data.setupUrl?authUrl(data.setupUrl):'');
  if(pending){$('pending-description').textContent=setupKind==='installer'?'Choose your company, customer and home in the portal, or scan to continue on your phone.':'Continue in the portal, or scan to sign in and authorize your home on your phone.';$('retry-owner').hidden=!!data.setupUrl||data.paused;}
  connectedHome.render(data);
+ if($('dash-ownership')&&$('dash-handoff')){
+   const linked=!!data.home?.claimed;
+   $('dash-ownership').textContent=linked?'Home linked. Confirm the first dashboard opens.':'Waiting for the homeowner to link this home.';
+   $('dash-handoff').textContent=linked?'Use My dashboards and devices to review access or connect another phone.':
+    'Check the recipient before sending the invitation. Have the homeowner sign in on their own device and confirm access.';
+ }
  updateApps(!$("connected").hidden);
  const logs=data.logs||{},logContainer=$('log-settings');
  const settings=Array.isArray(logs.settings)?logs.settings:[];

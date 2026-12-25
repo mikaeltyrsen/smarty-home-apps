@@ -1,3 +1,7 @@
+# 0.10.3
+
+- Choose your own home or a customer's home during setup. Check dashboard access before handoff and open My dashboards and devices from Smarty Homes.
+
 # 0.10.2
 
 - Relay local Smarty Dash panel requests to the Smarty Homes portal for account approval.
